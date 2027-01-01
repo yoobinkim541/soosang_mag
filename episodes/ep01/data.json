@@ -2,14 +2,10 @@
   "id": "ep01",
   "ep_label": "EP.01 — 2027.01",
   "published_at": "2027-01-01T09:00:00+09:00",
-  "urgent_threshold_days": 3,
   "kicker": "2027년 1월, 참가비는 모두 무료",
   "cover": {
     "headline": ["1월에", "신청할"],
-    "punch": "AI 공모전 5",
-    "total_usd": 252500,
-    "foot": "+ 600만 원, 다섯 곳 총상금",
-    "poster": null
+    "punch": "AI 공모전 5"
   },
   "items": [
     {
@@ -18,59 +14,39 @@
       "sub": "서울대에서 2박 3일, 학습 앱 만들기",
       "prize": {"kind": "krw", "value": 600},
       "deadline": {"label": "접수 마감", "at": "2027-01-04T23:59:00+09:00", "time_known": false},
-      "poster": "posters/05_learning-science.jpg",
-      "transition": {"type": "slide_up"}
+      "poster": "posters/05_learning-science.jpg"
     },
     {
       "rank": "04",
       "title": ["Emotion", "in Motion"],
       "sub": "Arduino로 감정이 보이는 로봇 만들기",
       "prize": {"kind": "usd", "value": 14500},
-      "deadline": {"label": "보드 신청 마감", "at": "2027-01-11T16:59:00+09:00", "time_known": true},
-      "poster": "posters/04_emotion-in-motion.jpg",
-      "transition": {"type": "wipe_left"}
+      "deadline": {"label": "보드 신청 마감", "at": "2027-01-11T16:59:00+09:00"},
+      "poster": "posters/04_emotion-in-motion.jpg"
     },
     {
       "rank": "03",
       "title": ["KlingAI ×", "OpenArt"],
       "sub": "45초~3분짜리 AI 애니메이션 만들기",
       "prize": {"kind": "usd", "value": 28000},
-      "deadline": {"label": "접수 마감", "at": "2027-01-15T16:59:00+09:00", "time_known": true},
-      "poster": "posters/03_kling-openart.jpg",
-      "transition": {"type": "wipe_left"}
+      "deadline": {"label": "접수 마감", "at": "2027-01-15T16:59:00+09:00"},
+      "poster": "posters/03_kling-openart.jpg"
     },
     {
       "rank": "02",
       "title": ["TapNow ×", "Kling AI Film"],
       "sub": "AI 애니메이션 시리즈의 첫 화 만들기",
       "prize": {"kind": "usd", "value": 60000},
-      "deadline": {"label": "첫 화 제출 마감", "at": "2027-01-16T00:59:00+09:00", "time_known": true},
-      "poster": "posters/02_tapnow-kling.jpg",
-      "transition": {"type": "wipe_left"}
+      "deadline": {"label": "첫 화 제출 마감", "at": "2027-01-16T00:59:00+09:00"},
+      "poster": "posters/02_tapnow-kling.jpg"
     },
     {
       "rank": "01",
       "title": ["Google", "Quantum AI"],
       "sub": "양자 회로를 더 작게 줄이기",
       "prize": {"kind": "usd", "value": 150000},
-      "deadline": {"label": "참가 동의 마감", "at": "2027-01-14T08:59:00+09:00", "time_known": true},
-      "poster": "posters/01_google-quantum.jpg",
-      "transition": {"type": "wipe_left"}
+      "deadline": {"label": "참가 동의 마감", "at": "2027-01-14T08:59:00+09:00"},
+      "poster": "posters/01_google-quantum.jpg"
     }
-  ],
-  "cta": {
-    "lines": ["댓글에", "'공모전'", "남기면", "다섯 곳 링크와 마감일을", "DM으로 보내드려요"],
-    "foot": "D-day는 {base_date} 기준",
-    "transition": {"type": "slide_up"}
-  },
-  "audio": {
-    "bed": "audio/gen_bgm.wav",
-    "auto_detect": true,
-    "bpm": 100.0,
-    "bed_start_beat": 5,
-    "sections_beats": {"cover": 4, "item": 8, "cta": 8},
-    "drop_item_rank": "04",
-    "tolerance_ms": 10
-  },
-  "slides": {"size": "1080x1350"}
+  ]
 }

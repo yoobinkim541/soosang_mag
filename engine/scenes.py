@@ -86,7 +86,7 @@ class CoverScene(EditorialScene):
     def __init__(self, ep, plan, bg, lay):
         super().__init__("cover", plan, bg, lay)
         cv = ep.cover
-        self.setup(cv["poster_path"], ep.kicker, [*cv["headline"], cv["punch"]], fmt_prize("usd", cv["total_usd"]),
+        self.setup(cv["poster_path"], ep.kicker, [*cv["headline"], cv["punch"]], cv["total"],
                    [OFF] * len(cv["headline"]) + [LIME])
         self.foot = fitted(cv["foot"], "SemiBold", lay.foot, self.ink, lay.right - M)
 

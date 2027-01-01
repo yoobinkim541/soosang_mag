@@ -7,6 +7,8 @@ Claude Code가 이 저장소를 열자마자 구조를 파악하고 템플릿·�
 
 ## 1. 이 레포가 하는 일
 
+**결과물은 재사용 가능한 템플릿이다.** EP.01은 예시 회차이며, 특정 회차를 예쁘게 만들기 위한 코드는 넣지 않는다.
+
 인스타그램 매거진 계정 **수상각 (`@soosang.mag`)** 의 콘텐츠를 **코드로 렌더링**한다.
 `episodes/<ep>/data.json` 하나로 두 세트를 함께 만든다.
 
@@ -32,14 +34,15 @@ python3 engine/build.py ep01                                  # 전체 + 싱크 
 python3 engine/build.py ep01 --stills 1.9 6.2 11 30           # 릴스 스틸 -> frames/ep01/
 python3 engine/build.py ep01 --slides                         # 슬라이드만
 python3 engine/build.py ep01 --slides --slide-size 1080x1440  # 3:4 변형(같은 slides/에 덮어씀)
+python3 engine/check_template.py                              # 템플릿 점검(까다로운 가짜 회차, 약 8초)
 ```
 
 `audio/gen_bgm.wav`(비추적)가 없으면 자체 합성 베드 `audio/synth_bed.wav`를 만들어 쓴다. 베드를 넣고 다시 빌드하면 비트·드롭을 새로 검출한다.
-새 회차는 `docs/sample_ep02.json`을 `episodes/ep02/data.json`으로 복사해 시작한다. 렌더 프로세스 수는 `RENDER_WORKERS`(기본 4).
+새 회차는 `docs/sample_ep02.json`을 `episodes/ep02/data.json`으로 복사해 시작한다(필드 설명은 README "새 회차 만들기"). 렌더 프로세스 수는 `RENDER_WORKERS`(기본 4).
 
 ## 3. 아키텍처
 
-- **`episode.py`** — `load_episode(path) -> Episode`. 필드·글자 폭·순위 중복·지난 마감·포스터를 검사하고 한국어 오류로 멈춘다. D-day, 긴급 여부(`urgent_threshold_days` 이하), 마감 문구(`1.11 (월) 16:59 보드 신청 마감`)는 `deadline.at`에서 계산한다. `{base_date}`는 게시일로 치환.
+- **`episode.py`** — `load_episode(path) -> Episode`. 필드·글자 폭·순위 중복·지난 마감·포스터를 검사하고 한국어 오류로 멈춘다. D-day, 긴급 여부(`urgent_threshold_days` 이하), 마감 문구(`1.11 (월) 16:59 보드 신청 마감`)는 `deadline.at`에서 계산한다. `{base_date}`·`{count}`는 게시일·항목 수로 치환. 총상금은 `total_prize`가 더한다. 오디오·CTA 기본값 `AUDIO`·`CTA`도 여기 있고 `data.json`에는 바꿀 것만 적는다.
 - **`core.py`** — 팔레트, `font`, 이징, `text_sprite`/`paste`, 초안 배경 `Backgrounds`(바꾸지 않는다). `AUDIT`에 목록을 넣으면 `paste`가 글자별 대비·위치를 기록한다.
 - **`motion.py`** — `spring`, `TextReveal`(단어 스태거), `NumberRoll`(자릿수 카운터), 전환 4종 `TRANSITIONS`(`slide_up`·`wipe_left`·`blur`·`iris`). EP.01은 `slide_up`·`wipe_left`만 쓴다.
 - **`visuals.py`** — `Poster`. 폭을 꽉 채운 창 안에서 사진만 움직이고(줌 또는 세로 이동), 장면 끝에는 슬라이드와 같은 온전한 구도로 멈춘다.
@@ -59,7 +62,7 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440  # 3:4 변형(같�
 - `auto_detect: true`면 `drop_item_rank` 카드의 컷이 베드 드롭에 오도록 시작점을 정한다. 검출이 틀린 베드는 `false`로 두고 `bpm`·`bed_start_beat`를 직접 지정한다.
 - 30fps에서 한 프레임은 33.3ms다. 100 BPM은 반 박이 정확히 9프레임이라 영상 오차가 0이지만, 다른 BPM에서는 영상 쪽에 최대 ±16.7ms 양자화가 남는다(오디오는 샘플 단위).
 - **한 화면의 정보는 네 가지까지**: 소개 1줄 · 제목 · 상금 · 마감. 더 넣고 싶은 내용은 캡션에 쓴다.
-- **회차 전용 좌표·색을 코드에 넣지 않는다.** 회차마다 바뀌는 것은 `data.json`과 `posters/`뿐이다. 레이아웃을 고쳤으면 긴 제목·한 줄 제목·세로/가로 포스터·포스터 없음에서도 `--slides` 검사가 통과하는지 본다.
+- **회차 전용 좌표·색을 코드에 넣지 않는다.** 회차마다 바뀌는 것은 `data.json`과 `posters/`뿐이다. 템플릿을 고쳤으면 `python3 engine/check_template.py`가 PASS인지 본다(긴/한 줄 제목, 포스터 비율·없음, 원화만, 1·3·5개, 릴스와 두 슬라이드 크기).
 - 좌우 72px. 릴스 본문은 x≤960·y≤1720(IG UI), 슬라이드는 상단 60·하단 100px을 비운다.
 - 폰트는 Pretendard만. `*.mp4`, `*.wav`, `out/`, `frames/`는 커밋 금지.
 - 비밀값·토큰·개인정보를 코드·문서·커밋에 넣지 않는다. 게시·로그인 기능도 넣지 않는다.

@@ -2,110 +2,35 @@
   "id": "ep02",
   "ep_label": "EP.02 — 2027.02 (샘플)",
   "published_at": "2027-02-01T09:00:00+09:00",
-  "urgent_threshold_days": 3,
   "kicker": "샘플 데이터, 실제 공모전 아님",
   "cover": {
-    "headline": [
-      "JSON만 바꾼",
-      "샘플 회차"
-    ],
-    "punch": "공모전 3곳",
-    "total_usd": 30000,
-    "foot": "+ 100만 원, 세 곳 총상금",
-    "poster": null
+    "headline": ["JSON만 바꾼", "샘플 회차"],
+    "punch": "공모전 3곳"
   },
   "items": [
     {
       "rank": "03",
-      "title": [
-        "샘플",
-        "공모전 A"
-      ],
+      "title": ["샘플", "공모전 A"],
       "sub": "원화 상금 예시",
-      "prize": {
-        "kind": "krw",
-        "value": 100
-      },
-      "deadline": {
-        "label": "접수 마감",
-        "at": "2027-02-02T18:00:00+09:00",
-        "time_known": true
-      },
-      "poster": null,
-      "transition": {
-        "type": "slide_up"
-      }
+      "prize": {"kind": "krw", "value": 100},
+      "deadline": {"label": "접수 마감", "at": "2027-02-02T18:00:00+09:00"},
+      "poster": null
     },
     {
       "rank": "02",
-      "title": [
-        "샘플",
-        "공모전 B"
-      ],
+      "title": ["샘플", "공모전 B"],
       "sub": "달러 상금 예시",
-      "prize": {
-        "kind": "usd",
-        "value": 10000
-      },
-      "deadline": {
-        "label": "접수 마감",
-        "at": "2027-02-10T23:59:00+09:00",
-        "time_known": true
-      },
-      "poster": null,
-      "transition": {
-        "type": "wipe_left"
-      }
+      "prize": {"kind": "usd", "value": 10000},
+      "deadline": {"label": "접수 마감", "at": "2027-02-10T23:59:00+09:00"},
+      "poster": null
     },
     {
       "rank": "01",
-      "title": [
-        "샘플",
-        "공모전 C"
-      ],
+      "title": ["샘플", "공모전 C"],
       "sub": "1위 카드 예시",
-      "prize": {
-        "kind": "usd",
-        "value": 20000
-      },
-      "deadline": {
-        "label": "접수 마감",
-        "at": "2027-02-20T12:00:00+09:00",
-        "time_known": true
-      },
-      "poster": null,
-      "transition": {
-        "type": "wipe_left"
-      }
+      "prize": {"kind": "usd", "value": 20000},
+      "deadline": {"label": "접수 마감", "at": "2027-02-20T12:00:00+09:00"},
+      "poster": null
     }
-  ],
-  "cta": {
-    "lines": [
-      "댓글에",
-      "'공모전'",
-      "남기면",
-      "세 곳 링크와 마감일을",
-      "DM으로 보내드려요"
-    ],
-    "foot": "D-day는 {base_date} 기준",
-    "transition": {
-      "type": "slide_up"
-    }
-  },
-  "audio": {
-    "bed": "audio/gen_bgm.wav",
-    "auto_detect": true,
-    "bpm": 100.0,
-    "bed_start_beat": 5,
-    "sections_beats": {
-      "cover": 4,
-      "item": 8,
-      "cta": 8
-    },
-    "drop_item_rank": "02",
-    "tolerance_ms": 10
-  },
-  "slides": {
-    "size": "1080x1350"
-  }
+  ]
 }

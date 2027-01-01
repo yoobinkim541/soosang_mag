@@ -26,14 +26,34 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440
 **음악**: `audio/gen_bgm.wav`(44.1kHz WAV)를 넣으면 BPM·비트·드롭을 검출해 컷을 다시 맞춥니다. 없으면 자체 합성 베드를 씁니다.
 **포스터**: `episodes/<ep>/posters/`에 넣으면 지면 폭을 꽉 채워 들어가고, 없으면 제목이 크게 지면을 채웁니다. 비율은 자유입니다.
 
+## 새 회차 만들기
+
+```bash
+mkdir -p episodes/ep02/posters && cp docs/sample_ep02.json episodes/ep02/data.json
+python3 engine/build.py ep02
+```
+
+`data.json`에는 **내용만** 쓴다. 항목은 1~5개, 아래 순위부터 1위 순으로 적는다.
+
+| 직접 쓰는 것 | 자동으로 정해지는 것 |
+|---|---|
+| `id`, `ep_label`, `published_at`, `kicker` | D-day, 마감 임박(3일 이내) 오렌지 강조 |
+| `cover.headline`(1~2줄), `cover.punch`(라임색 마지막 줄) | 총상금과 그 아래 문구(달러·원화·혼합) |
+| `items[]`: `rank`, `title`(1~2줄), `sub`, `prize`(`krw`는 만 원 단위), `deadline` | 글자 크기, 포스터 유무에 따른 구도, 전환 |
+| `items[].poster`(선택): `posters/파일명.jpg` | 마지막 장 문구, 비트·컷·효과음 |
+
+- 마감 시각이 공고에 없으면 `deadline`에 `"time_known": false`를 넣는다("시각 미표기"로 표시).
+- 기본값은 `engine/episode.py`의 `AUDIO`·`CTA`에 있다. 회차에서 바꾸려면 `data.json`에 `audio`, `cta`, `cover.foot`, `transition`, `urgent_threshold_days`, `slides.size` 중 필요한 것만 적는다.
+- 템플릿 자체(레이아웃·색·글자 크기)를 고쳤으면 `python3 engine/check_template.py`로 점검한다.
+
 ## 에피소드 제작 체크리스트
 
 1. **소재 수집** — 공모전·해커톤 후보를 모으고, 공식 페이지에서 상금·마감(날짜·시각 KST)·참가 자격·팀 규모를 직접 확인한다. 시각이 없으면 "시각 미표기"로 적는다.
 2. **선정·순위** — 마감 임박·상금·접근성을 기준으로 5건을 고르고 05→01 순으로 배열. 총상금은 USD/KRW 합계와 환율 기준일을 명시, 비현금 혜택(포인트·보드·숙식)은 합계에서 제외하고 별도 표기.
-3. **데이터 입력** — `docs/sample_ep02.json`을 `episodes/epNN/data.json`으로 복사해 채운다. D-day·긴급 여부·마감 문구는 자동 계산된다.
+3. **데이터 입력** — 아래 "새 회차 만들기"대로 `data.json`을 채운다.
 4. **카피 검수** — `brand/style_guide.md`의 톤 규칙(사실 위주, 과장 금지, 면책 문구)에 맞게 소개 1줄·제목·캡션을 다듬는다. 카드에 안 들어가는 시상 내역·조건은 캡션에 쓴다.
 5. **스틸 QA** — `python3 engine/build.py epNN --stills 1.9 6.2 11 30`으로 확인(넘침·겹침·오타).
-6. **오디오** — `audio/gen_bgm.wav`를 넣는다. 드롭에 맞출 카드는 `audio.drop_item_rank`로 정한다.
+6. **오디오** — `audio/gen_bgm.wav`를 넣는다. 드롭은 두 번째 카드에 맞춘다(바꾸려면 `audio.drop_item_rank`).
 7. **최종 빌드** — `python3 engine/build.py epNN` → `싱크 검증: PASS`와 경고 목록 확인.
 8. **캐러셀 슬라이드** — 7번에서 함께 나온 `slides/` PNG를 장 순서대로 업로드.
 9. **캡션 작성** — `episodes/ep01/caption.txt` 형식(훅 첫 줄 → 5건 요약 → 총상금 → 공식 페이지 확인 안내 → 댓글 `공모전` CTA → 저장·공유 → 해시태그).

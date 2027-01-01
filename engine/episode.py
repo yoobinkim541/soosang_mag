@@ -16,6 +16,14 @@ WEEKDAYS = "월화수목금토일"
 TEXT_W = 888                               # 본문 최대 폭(릴스 기준)
 
 
+COUNTS = ["", "한", "두", "세", "네", "다섯"]
+# data.json에 없으면 쓰는 값. 회차 파일에는 내용만 적고, 바꾸고 싶은 항목만 덮어쓴다.
+AUDIO = {"bed": "audio/gen_bgm.wav", "auto_detect": True, "tolerance_ms": 10,
+         "sections_beats": {"cover": 4, "item": 8, "cta": 8}}
+CTA = {"lines": ["댓글에", "'공모전'", "남기면", "{count} 곳 링크와 마감일을", "DM으로 보내드려요"],
+       "foot": "D-day는 {base_date} 기준"}
+
+
 class EpisodeError(Exception):
     """data.json이 잘못됐을 때. 메시지는 그대로 사용자에게 보여 준다."""
 
@@ -61,7 +69,21 @@ def fit_size(text, weight, size, maxw, minsize=40):
 
 
 def fmt_prize(kind, v):
-    return f"${int(v):,}" if kind == "usd" else f"{int(v):,}만 원"
+    """usd는 달러, krw는 만 원 단위 정수. 1억 원이 넘으면 '1억 5,000만 원'으로 끊는다."""
+    if kind == "usd":
+        return f"${v:,}"
+    eok, man = divmod(v, 10000)
+    return " ".join(([f"{eok:,}억"] if eok else []) + ([f"{man:,}만"] if man or not eok else [])) + " 원"
+
+
+def total_prize(items):
+    """표지의 (큰 숫자, 아래 한 줄). 달러가 있으면 달러를 크게, 원화는 아래 줄에 더한다."""
+    sums = {k: sum(it.prize_value for it in items if it.prize_kind == k) for k in ("usd", "krw")}
+    kinds = [k for k in sums if sums[k]]
+    where = f"{COUNTS[len(items)]} 곳 총상금"
+    if len(kinds) == 2:
+        return fmt_prize("usd", sums["usd"]), f"+ {fmt_prize('krw', sums['krw'])}, {where}"
+    return fmt_prize(kinds[0], sums[kinds[0]]), where
 
 
 def parse_size(s):
@@ -107,8 +129,8 @@ def _check_width(text, weight, minsize, maxw, where):
         raise EpisodeError(f"{where}: 최소 크기({minsize}px)에서도 {maxw}px를 넘습니다({w:.0f}px): {text!r}")
 
 
-def _transition(d, where):
-    tr = d.get("transition", {"type": "slide_up"})
+def _transition(d, where, default):
+    tr = d.get("transition", {"type": default})
     name = tr.get("type")
     if name not in TRANSITIONS:
         raise EpisodeError(f"{where}.transition.type은 {' / '.join(TRANSITIONS)} 중 하나여야 합니다: {name!r}")
@@ -135,6 +157,8 @@ def _item(r, where, published, threshold, poster):
     kind = _get(prize, "kind", f"{where}.prize")
     if kind not in ("usd", "krw"):
         raise EpisodeError(f"{where}.prize.kind는 usd 또는 krw여야 합니다: {kind!r}")
+    if _get(prize, "value", f"{where}.prize", int) <= 0:
+        raise EpisodeError(f"{where}.prize.value는 1 이상이어야 합니다(원화는 만 원 단위).")
     at = _kst(_get(dl, "at", f"{where}.deadline", str), f"{where}.deadline.at")
     days = (at.date() - published.date()).days
     if at < published:
@@ -175,23 +199,25 @@ def load_episode(path):
 
     cover = dict(_get(raw, "cover", "data", dict))
     _lines(cover, "headline", "cover", 2)
-    for key in ("punch", "foot"):
-        _get(cover, key, "cover", str)
-    usd = sum(it.prize_value for it in items if it.prize_kind == "usd")
-    if _get(cover, "total_usd", "cover", int) != usd:
-        warnings.append(f"cover.total_usd({cover['total_usd']:,})가 항목 USD 합계({usd:,})와 다릅니다.")
+    _get(cover, "punch", "cover", str)
+    cover["total"], foot = total_prize(items)
+    cover.setdefault("foot", foot)
     for s in [*cover["headline"], cover["punch"]]:
         _check_width(s, "ExtraBold", 56, TEXT_W, "cover.headline")
     _check_width(cover["foot"], "SemiBold", 24, TEXT_W, "cover.foot")
     cover["poster_path"] = _poster(cover, "cover", path.parent, warnings)
-    cta = dict(_get(raw, "cta", "data", dict))
+    cta = {**CTA, **raw.get("cta", {})}
     if len(_lines(cta, "lines", "cta", 5)) != 5:
         raise EpisodeError("cta.lines는 5줄이어야 합니다.")
-    cta["foot"] = _get(cta, "foot", "cta", str).replace("{base_date}", f"{published:%Y.%m.%d}")
+    fill = lambda t: t.replace("{base_date}", f"{published:%Y.%m.%d}").replace("{count}", COUNTS[len(items)])
+    cta["lines"], cta["foot"] = [fill(t) for t in cta["lines"]], fill(cta["foot"])
+    # 드롭은 두 번째 카드에 맞춘다(하나뿐이면 첫 카드)
+    raw["audio"] = {**AUDIO, "drop_item_rank": items[min(1, len(items) - 1)].rank, **raw.get("audio", {})}
     return Episode(
         id=_get(raw, "id", "data", str), dir=path.parent,
         label=_get(raw, "ep_label", "data", str),
         kicker=_get(raw, "kicker", "data", str), cover=cover, items=items, cta=cta,
-        transitions=[_transition(cover, "cover"), *(_transition(r, f"items[{i}]") for i, r in enumerate(ritems)),
-                     _transition(cta, "cta")],
+        transitions=[_transition(cover, "cover", "slide_up"),
+                     *(_transition(r, f"items[{i}]", "wipe_left" if i else "slide_up") for i, r in enumerate(ritems)),
+                     _transition(cta, "cta", "slide_up")],
         slide_size=parse_size(raw.get("slides", {}).get("size", "1080x1350")), raw=raw, warnings=warnings)
