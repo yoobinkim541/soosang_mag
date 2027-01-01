@@ -7,6 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from core import ROOT, font
+from motion import TRANSITIONS
 
 KST = ZoneInfo("Asia/Seoul")
 WEEKDAYS = "월화수목금토일"
@@ -46,6 +47,7 @@ class Episode:
     cover: dict
     items: list
     cta: dict
+    transitions: list          # 장면별 (이름, 길이). 첫 장면 값은 쓰이지 않는다
     dday_note: str
     slide_size: tuple
     raw: dict
@@ -104,6 +106,14 @@ def _check_width(text, weight, minsize, maxw, where):
     w = font(weight, minsize).getlength(text)
     if w > maxw:
         raise EpisodeError(f"{where}: 최소 크기({minsize}px)에서도 {maxw}px를 넘습니다({w:.0f}px): {text!r}")
+
+
+def _transition(d, where):
+    tr = d.get("transition", {"type": "slide_up"})
+    name = tr.get("type")
+    if name not in TRANSITIONS:
+        raise EpisodeError(f"{where}.transition.type은 {' / '.join(TRANSITIONS)} 중 하나여야 합니다: {name!r}")
+    return name, tr.get("dur_s", TRANSITIONS[name][1])
 
 
 def _item(r, where, published, threshold):
@@ -176,5 +186,7 @@ def load_episode(path):
         id=_get(raw, "id", "data", str), dir=path.parent,
         ep_label=_get(raw, "ep_label", "data", str), brand=_get(raw, "brand", "data", str),
         kicker=_get(raw, "kicker", "data", str), cover=cover, items=items, cta=cta,
+        transitions=[_transition(cover, "cover"), *(_transition(r, f"items[{i}]") for i, r in enumerate(ritems)),
+                     _transition(cta, "cta")],
         dday_note=f"D-day는 {published:%Y.%m.%d} 기준",
         slide_size=parse_size(raw.get("slides", {}).get("size", "1080x1350")), raw=raw, warnings=warnings)

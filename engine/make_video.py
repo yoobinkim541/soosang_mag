@@ -1,11 +1,29 @@
 # -*- coding: utf-8 -*-
 """공통 크롬 + Timeline + 릴스 프레임 파이프라인."""
-import os, subprocess, time
+import math, os, subprocess, time
 import multiprocessing as mp
-from PIL import ImageDraw, ImageEnhance
+from PIL import Image, ImageDraw
 from core import *
 from layout import M, RIGHT, REEL
+from motion import TRANSITIONS
 from scenes import build_scenes
+
+
+def watermark(color, mark, logo_px, fs):
+    """상단 중앙 워터마크: 로고 심볼 + SOOSANG.MAG. color=글자·S 색, mark=각(角) 마크 색"""
+    src = Image.open(f"{ROOT}/brand/soosang_profile.png").convert("RGB").crop((240, 240, 784, 784))
+    r, _, b = src.split()
+    mask = r.point(lambda v: clamp((v - 40) * 2, 0, 255)).resize((logo_px, logo_px), Image.LANCZOS)
+    white = b.point(lambda v: 255 if v > 128 else 0).resize((logo_px, logo_px), Image.LANCZOS)
+    logo = Image.composite(Image.new("RGB", mask.size, color), Image.new("RGB", mask.size, mark), white).convert("RGBA")
+    logo.putalpha(mask)
+    txt = text_sprite("SOOSANG.MAG", "ExtraBold", fs, color, tracking=4)
+    gap = 10
+    w = int(logo_px + gap + txt.width)
+    img = Image.new("RGBA", (w + txt.padx, txt.height), (0, 0, 0, 0))
+    img.alpha_composite(txt.img, (logo_px + gap - txt.padx, 0))
+    img.alpha_composite(logo, (0, int(txt.baseline - fs * 0.36 - logo_px / 2)))
+    return Sprite(img, txt.baseline, w)
 
 
 class Chrome:
@@ -20,13 +38,16 @@ class Chrome:
         self.right = {k: text_sprite(ep.ep_label, "SemiBold", L.fs_r, col, tracking=2.5)
                       for k, col in (("dark", (140, 144, 152)), ("light", (110, 110, 106)))}
 
-    def draw(self, c, theme, idx, frac, n):
+        self.mark = {k: watermark(col, m, L.logo, L.wm_fs) for k, col, m in (("dark", OFF, LIME), ("light", BG, BG))}
+
+    def draw(self, c, theme, idx, frac, n, wm_scale=1.0):
         """idx번째 칸을 frac(0~1)만큼 채운 n분할 진행 바 + 헤더."""
         L = self.L
         d = ImageDraw.Draw(c)
         d.rounded_rectangle((M, L.sq, M + 16, L.sq + 16), radius=3, fill=self.FILL[theme])
         paste(c, self.left[theme], M + 28, L.base)
         paste(c, self.right[theme], RIGHT, L.base, anchor="r")
+        paste(c, self.mark[theme], (M + RIGHT) / 2, L.wm, anchor="c", scale=wm_scale)
         d.rectangle((M, L.rule, RIGHT, L.rule + 1), fill=self.RULE[theme])
         gap, ph = 10, 8
         sw = (RIGHT - M - gap * (n - 1)) / n
@@ -41,19 +62,18 @@ class Chrome:
 
 
 class Timeline:
-    TRANS = 0.46
-
     def __init__(self, ep, plan):
         self.scenes = build_scenes(ep, plan["scenes"], Backgrounds(), REEL)
         self.starts = [p["start_s"] for p in plan["scenes"]]
         self.total_frames = plan["total_frames"]
         self.chrome = Chrome(ep, REEL)
-        self.mask = rounded_top_mask()
+        self.trans = [TRANSITIONS[name][0] for name, _ in ep.transitions]
+        self.trans_dur = [dur for _, dur in ep.transitions]
         self.final_cache = {}
 
     def scene_at(self, t):
         for i in range(len(self.scenes) - 1, -1, -1):
-            if t >= self.starts[i] - 1e-6:
+            if t >= self.starts[i] - 0.5 / FPS:          # 컷에 가장 가까운 프레임부터 새 장면
                 return i
         return 0
 
@@ -69,16 +89,15 @@ class Timeline:
         local = max(0.0, t - self.starts[idx])
         theme = s.theme
         res = s.render(local)
-        if idx > 0 and local < self.TRANS:
-            e = ease_out_quart(local / self.TRANS)
-            out = ImageEnhance.Brightness(self.final_frame(idx - 1)).enhance(1 - 0.52 * e)
-            off = int(round((1 - e) * H * 0.72))
-            out.paste(res, (0, off), self.mask if off else None)
-            prev_theme = self.scenes[idx - 1].theme
-            if theme != prev_theme and local < 0.20:
-                theme = prev_theme
-            res = out
-        self.chrome.draw(res, theme, idx, local / s.dur, len(self.scenes))
+        dur = self.trans_dur[idx]
+        if idx > 0 and local < dur:
+            # 컷 프레임에서 이미 움직임이 보이도록 한 프레임 앞선 진행률을 쓴다
+            e = ease_out_quart((local + 1 / FPS) / dur)
+            res = self.trans[idx](self.final_frame(idx - 1), res, e)
+            if e < 0.5:
+                theme = self.scenes[idx - 1].theme
+        wm = 1 + 0.04 * math.sin(math.pi * seg(local, 0, 0.5)) if idx else 1.0
+        self.chrome.draw(res, theme, idx, local / s.dur, len(self.scenes), wm)
         return res
 
 

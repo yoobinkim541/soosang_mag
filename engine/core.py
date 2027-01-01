@@ -136,9 +136,9 @@ def paste(canvas, sp, x, y_base, alpha=1.0, dx=0.0, dy=0.0, scale=1.0,
         x = x - w / 2
     px = int(round(x - padx + dx)); py = int(round(y_base + dy - bl))
     if rot is not None:
-        # rotate RGBA sprite around centre, then paste centre-anchored at baseline point
+        # rotate RGBA sprite around its own centre
         r = img.rotate(rot, resample=Image.BICUBIC, expand=True)
-        cx = px + w / 2; cy = py + bl
+        cx = px + img.width / 2; cy = py + img.height / 2
         px = int(round(cx - r.width / 2)); py = int(round(cy - r.height / 2))
         img = r
     if alpha >= 0.997:

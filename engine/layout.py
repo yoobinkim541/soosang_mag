@@ -6,9 +6,9 @@ M, CW, RIGHT = 72, 936, 1008                # 좌우 여백 72 / 콘텐츠 폭 9
 
 REEL = NS(
     w=1080, h=1920, still=False,
-    chrome=NS(sq=176, base=194, rule=218, bar=236, fs=28, fs_r=26),
+    chrome=NS(sq=176, base=194, rule=218, bar=236, fs=28, fs_r=26, wm=146, wm_fs=24, logo=28),
     kicker_x=100, sq=16,
-    cover=NS(kicker_fs=28, kicker_y=352, sq_y=336, chip_h=60, chip_fs=30, chip_pad=28, chip_y=322, chip_base=352,
+    cover=NS(kicker_fs=28, kicker_y=352, sq_y=336, chip_h=60, chip_fs=30, chip_pad=28, chip_y=322, chip_base=363,
              head_fs=140, head_y=(520, 678), punch_fs=340, punch_w=940, punch_x=62, punch_y=1012, rule=1068,
              label_fs=26, label_y=1122, cnt_fs=152, cnt_x=68, cnt_y=1294, plus_fs=110, plus_x=66, plus_y=1440,
              sub_fs=38, sub_y=1506),
@@ -25,7 +25,7 @@ REEL = NS(
 
 SLIDE = NS(
     w=1080, h=1350, still=True,
-    chrome=NS(sq=96, base=113, rule=137, bar=155, fs=26, fs_r=24),
+    chrome=NS(sq=96, base=113, rule=137, bar=155, fs=26, fs_r=24, wm=76, wm_fs=20, logo=20),
     kicker_x=99, sq=15,
     cover=NS(kicker_fs=26, kicker_y=246, sq_y=232, chip_h=56, chip_fs=28, chip_pad=26, chip_y=204, chip_base=240,
              head_fs=124, head_y=(416, 548), punch_fs=318, punch_w=944, punch_x=60, punch_y=838, rule=884,
