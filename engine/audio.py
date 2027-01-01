@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Original synth soundtrack for Contest Magazine Ep.01 (no external samples).
-100 BPM, A-minor family, warm pad + pluck arp + soft lo-fi drums + UI whooshes.
-Output: audio/bgm.wav  (44.1 kHz, 16-bit, stereo)
+"""자체 합성 대체 베드(외부 샘플 0) + 재사용 SFX 생성기(whoosh/impact/blip).
+
+AI 베드(audio/gen_bgm.wav)가 없을 때 쓰는 audio/synth_bed.wav를 만든다. 비트 구조는 EP.01 원본 베드의
+문서화된 값과 같다: 100 BPM, 첫 비트 0.266 s, 다운비트 k%4==1, 드롭 k=17, 아웃트로 k=49.
 """
 import numpy as np, wave, os
 from pathlib import Path
@@ -10,10 +11,12 @@ from scipy.signal import butter, sosfilt, sawtooth
 ROOT = str(Path(__file__).resolve().parent.parent)
 
 SR = 44100
-DUR = 32.4
-N = int(round(SR * DUR))
 BPM = 100.0
 BEAT = 60.0 / BPM          # 0.6 s
+FIRST_BEAT = 0.266
+DROP_K, OUTRO_K, END_K = 17, 49, 57
+DUR = FIRST_BEAT + END_K * BEAT + 1.2
+N = int(round(SR * DUR))
 rng = np.random.default_rng(20270101)
 
 def midi_hz(m):
@@ -55,17 +58,18 @@ def fade_edges(sig, a=0.01, r=0.02):
     return out
 
 # ------------------------------------------------------------------ harmony
-# (start, end, bass_midi, pad_midis)
-SECTIONS = [
-    (0.0, 3.6, 33, [57, 60, 64, 67, 71]),    # Am9   cover
-    (3.6, 8.4, 29, [53, 57, 60, 64, 67]),    # Fmaj9 05
-    (8.4, 13.2, 36, [60, 64, 67, 71, 74]),   # Cmaj9 04
-    (13.2, 18.0, 38, [50, 53, 57, 60, 64]),  # Dm9   03
-    (18.0, 22.8, 29, [53, 57, 60, 64, 67]),  # Fmaj9 02
-    (22.8, 27.6, 31, [55, 59, 62, 64, 69]),  # G6/9  01
-    (27.6, 32.4, 36, [60, 64, 67, 71, 74]),  # Cmaj9 CTA
+# (시작 비트, 끝 비트, bass_midi, pad_midis)
+_CHORDS = [
+    (1, 5, 33, [57, 60, 64, 67, 71]),     # Am9   lead-in
+    (5, 9, 33, [57, 60, 64, 67, 71]),     # Am9   cover
+    (9, 17, 29, [53, 57, 60, 64, 67]),    # Fmaj9 05
+    (17, 25, 36, [60, 64, 67, 71, 74]),   # Cmaj9 04 (drop)
+    (25, 33, 38, [50, 53, 57, 60, 64]),   # Dm9   03
+    (33, 41, 29, [53, 57, 60, 64, 67]),   # Fmaj9 02
+    (41, 49, 31, [55, 59, 62, 64, 69]),   # G6/9  01
+    (49, 57, 36, [60, 64, 67, 71, 74]),   # Cmaj9 CTA
 ]
-CUTS = [3.6, 8.4, 13.2, 18.0, 22.8, 27.6]
+SECTIONS = [(FIRST_BEAT + k0 * BEAT, FIRST_BEAT + k1 * BEAT, b, n) for k0, k1, b, n in _CHORDS]
 
 # ------------------------------------------------------------------ pad
 def make_pad():
@@ -174,23 +178,20 @@ def rim(seed=0):
 
 def make_drums():
     buf = np.zeros((N, 2))
-    nbeats = int(np.floor((DUR - 0.05) / BEAT))
     hseed = 1
-    for b in range(nbeats):
-        t = b * BEAT
-        # kick: stronger on 1 & 3 of each bar
-        acc = 1.0 if b % 2 == 0 else 0.72
-        # lift the kick during the CTA slightly
-        place(buf, kick(acc), t, gain=0.42)
-        # offbeat open hat on the 'and'
-        place(buf, hat(open_=(b % 4 == 3), seed=hseed), t + BEAT / 2, gain=0.14, pan=0.15)
-        hseed += 1
-        # light closed hat pickups
-        place(buf, hat(False, seed=hseed), t + BEAT * 0.75, gain=0.06, pan=-0.2)
-        hseed += 1
-        # rim on beats 2 & 4 (b odd)
-        if b % 2 == 1:
-            place(buf, rim(seed=100 + b), t, gain=0.13, pan=0.08)
+    for k in range(END_K):
+        t = FIRST_BEAT + k * BEAT
+        full = DROP_K <= k < OUTRO_K
+        pos = (k - 1) % 4                     # 0 = 다운비트
+        if full or pos in (0, 2):
+            place(buf, kick(1.0 if pos == 0 else 0.72), t, gain=0.42 if full else 0.26)
+        # offbeat open hat on the 'and' + light closed pickup
+        g = 1.0 if full else 0.5
+        place(buf, hat(open_=(pos == 3), seed=hseed), t + BEAT / 2, gain=0.14 * g, pan=0.15)
+        place(buf, hat(False, seed=hseed + 1), t + BEAT * 0.75, gain=0.06 * g, pan=-0.2)
+        hseed += 2
+        if full and pos % 2 == 1:
+            place(buf, rim(seed=100 + k), t, gain=0.13, pan=0.08)
     return buf
 
 # ------------------------------------------------------------------ sfx
@@ -227,75 +228,34 @@ def blip(f, dur=0.22, tau=0.06):
     sig = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t / tau)
     return fade_edges(sig.astype(np.float32), 0.001, 0.02)
 
-def make_sfx():
-    buf = np.zeros((N, 2))
-    # opening hit + short riser into the TOP 5 punch-in (0.46)
-    place(buf, impact(58, 0.55), 0.02, gain=0.34)
-    place(buf, whoosh(0.5, 300, 3800, seed=3), 0.04, gain=0.10, pan=-0.2)
-    place(buf, impact(72, 0.4), 0.46, gain=0.22)
-    # transitions
-    for i, c in enumerate(CUTS):
-        place(buf, whoosh(0.62, 400, 5600, seed=10 + i), c - 0.52, gain=0.16, pan=-0.35 + 0.14 * i)
-        place(buf, impact(60, 0.5), c, gain=0.26)
-    # per-scene UI accents (soft pops on pill / prize / deadline pop)
-    for i, (t0, t1, bass, notes) in enumerate(SECTIONS[1:], start=1):
-        base = t0
-        place(buf, blip(880, 0.18, 0.05), base + 0.26, gain=0.055, pan=-0.25)
-        place(buf, blip(1174.7, 0.18, 0.05), base + 0.86, gain=0.050, pan=0.25)
-        place(buf, blip(1318.5, 0.22, 0.06), base + 1.46, gain=0.055, pan=-0.1)
-        place(buf, blip(1568.0, 0.20, 0.055), base + 1.60, gain=0.040, pan=0.2)
-    # cover pops
-    place(buf, blip(880, 0.2, 0.05), 1.00, gain=0.05, pan=-0.2)
-    place(buf, blip(1174.7, 0.24, 0.07), 1.78, gain=0.06, pan=0.2)
-    # CTA sticker pop + chime
-    place(buf, blip(1318.5, 0.25, 0.07), 28.18, gain=0.075, pan=0.0)
-    place(buf, blip(1568.0, 0.3, 0.09), 28.20, gain=0.05, pan=-0.15)
-    return buf * 1.5
-
 # ------------------------------------------------------------------ mix
-def main():
-    pad = make_pad()
-    bass = make_bass()
-    arp = make_arp()
-    drums = make_drums()
-    sfx = make_sfx()
-    # sidechain-ish duck of pad & bass on every kick
+def synth_bed(out):
+    pad, bass, arp, drums = make_pad(), make_bass(), make_arp(), make_drums()
+    # sidechain-ish duck of pad & bass on every beat
     duck = np.ones(N)
-    nbeats = int(np.floor((DUR - 0.05) / BEAT))
+    for k in range(END_K):
+        i0 = int((FIRST_BEAT + k * BEAT) * SR); i1 = min(N, i0 + int(0.28 * SR))
+        duck[i0:i1] = 1 - 0.22 * np.exp(-np.arange(i1 - i0) / SR / 0.09)
+    # 드롭 전과 아웃트로는 얇게
     t = np.arange(N) / SR
-    for b in range(nbeats):
-        tb = b * BEAT
-        i0 = int(tb * SR); i1 = min(N, i0 + int(0.28 * SR))
-        tt = (np.arange(i1 - i0) / SR)
-        duck[i0:i1] = np.minimum(duck[i0:i1], 1 - 0.22 * np.exp(-tt / 0.09))
-    pad *= duck[:, None]
-    bass *= duck[:, None]
-
-    mix = pad * 1.0 + bass * 1.0 + arp * 1.0 + drums * 1.0 + sfx * 1.0
-    # gentle master: high-pass 25 Hz, soft clip, normalise
-    mix[:, 0] = hp(mix[:, 0], 25, 2)
-    mix[:, 1] = hp(mix[:, 1], 25, 2)
-    # global envelope: fade in / fade out
-    env = np.ones(N)
-    env[:int(0.03 * SR)] = np.linspace(0, 1, int(0.03 * SR))
+    knots = [0, FIRST_BEAT + DROP_K * BEAT - 0.01, FIRST_BEAT + DROP_K * BEAT,
+             FIRST_BEAT + OUTRO_K * BEAT - 0.01, FIRST_BEAT + OUTRO_K * BEAT, DUR]
+    level = np.interp(t, knots, [0.55, 0.55, 1.0, 1.0, 0.65, 0.5])
+    mix = ((pad + bass) * duck[:, None] + arp) * level[:, None] + drums
+    for ch in (0, 1):
+        mix[:, ch] = hp(mix[:, ch], 25, 2)
     fo = int(0.7 * SR)
-    env[-fo:] = np.linspace(1, 0, fo) ** 1.8
-    mix *= env[:, None]
-    rms0 = np.sqrt(np.mean(mix ** 2))
-    mix = mix * (10 ** (-15.0 / 20) / rms0)   # target about -15 dBFS RMS before limiting
+    mix[-fo:] *= (np.linspace(1, 0, fo) ** 1.8)[:, None]
+    mix = mix * (10 ** (-15.0 / 20) / np.sqrt(np.mean(mix ** 2)))
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
-    mix = mix / np.max(np.abs(mix)) * 0.93
+    write_wav(out, mix / np.max(np.abs(mix)) * 0.93)
 
-    out = f"{ROOT}/audio/bgm.wav"
+def write_wav(out, x):
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    pcm = (np.clip(mix, -1, 1) * 32767).astype("<i2")
     with wave.open(out, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
-        w.writeframes(pcm.tobytes())
-    rms = np.sqrt(np.mean(mix ** 2))
-    print("wrote", out, "dur", N / SR, "peak", float(np.max(np.abs(mix))), "rms_dBFS", 20 * np.log10(rms))
-    for name, b in (("pad", pad), ("bass", bass), ("arp", arp), ("drums", drums), ("sfx", sfx)):
-        print(f"  {name:5s} rms {20*np.log10(np.sqrt(np.mean(b**2))+1e-9):6.1f} dB peak {np.max(np.abs(b)):.3f}")
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
 
 if __name__ == "__main__":
-    main()
+    synth_bed(f"{ROOT}/audio/synth_bed.wav")
+    print("wrote audio/synth_bed.wav")
