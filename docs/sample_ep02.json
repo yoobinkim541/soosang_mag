@@ -3,15 +3,15 @@
   "ep_label": "EP.02 — 2027.02 (샘플)",
   "published_at": "2027-02-01T09:00:00+09:00",
   "urgent_threshold_days": 3,
-  "kicker": "샘플 데이터 · 실제 공모전 아님",
+  "kicker": "샘플 데이터, 실제 공모전 아님",
   "cover": {
     "headline": [
       "JSON만 바꾼",
       "샘플 회차"
     ],
-    "punch": "TOP 3",
+    "punch": "공모전 3곳",
     "total_usd": 30000,
-    "foot": "+ 100만 원 · 3곳 총상금 합계",
+    "foot": "+ 100만 원, 세 곳 총상금",
     "poster": null
   },
   "items": [
@@ -54,7 +54,7 @@
       },
       "poster": null,
       "transition": {
-        "type": "iris"
+        "type": "wipe_left"
       }
     },
     {
@@ -84,12 +84,12 @@
       "댓글에",
       "'공모전'",
       "남기면",
-      "링크 + 마감 요약을",
-      "DM으로 바로 보내드려요"
+      "세 곳 링크와 마감일을",
+      "DM으로 보내드려요"
     ],
-    "foot": "저장해 두고 마감 전에 다시 보기 · D-day는 {base_date} 기준",
+    "foot": "D-day는 {base_date} 기준",
     "transition": {
-      "type": "blur"
+      "type": "slide_up"
     }
   },
   "audio": {

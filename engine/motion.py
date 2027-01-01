@@ -1,29 +1,14 @@
 # -*- coding: utf-8 -*-
-"""모션 컴포넌트: 스프링·펄스, 글자/단어 스태거 리빌, 오도미터 카운터, 장면 전환."""
+"""모션 컴포넌트: 스프링, 글자/단어 스태거 리빌, 오도미터 카운터, 장면 전환."""
 import math
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 from core import *
 
 
-def spring(u, damping=6.5, freq=1.3):
+def spring(u, damping=8.0, freq=0.8):
     """감쇠 진동 0→1. 중간에 1을 넘었다가 u=1에서 정확히 1로 끝난다."""
     u = clamp(u)
     return 1 - math.exp(-damping * u) * math.cos(2 * math.pi * freq * u) * (1 - u)
-
-
-def pulse(t, period):
-    """0~1 사이를 오가며 period의 배수 시각(비트)에서 최대"""
-    return 0.5 + 0.5 * math.cos(2 * math.pi * t / period)
-
-
-def reveal_crop(img, e, up=False):
-    """왼→오(또는 아래→위)로 e만큼만 드러난 RGBA"""
-    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    w, h = img.size
-    box = (0, int(h * (1 - e)), w, h) if up else (0, 0, int(w * e), h)
-    if box[2] > box[0] and box[3] > box[1]:
-        out.paste(img.crop(box), box[:2])
-    return out
 
 
 class TextReveal:
@@ -64,9 +49,8 @@ class TextReveal:
 class NumberRoll:
     """자릿수별 오도미터. 자리는 최종 숫자 위치에 고정되고 t=end에서 정확히 멈춘다."""
 
-    def __init__(self, text, weight, size, color, flare):
+    def __init__(self, text, weight, size, color):
         self.final = text_sprite(text, weight, size, color)
-        self.flare = text_sprite(text, weight, size, flare)
         f = font(weight, size)
         self.cell = int(size * 1.02)
         self.cap = int(size * 0.76)                   # 기준선 위로 보이는 창 높이
@@ -84,13 +68,11 @@ class NumberRoll:
             elif ch.strip():
                 self.static.append((x0, text_sprite(ch, weight, size, color)))
 
-    def draw(self, c, x, y, t, start, end, still=False):
+    def draw(self, c, x, y, t, start, end):
         if t < start:
             return
         if t >= end:
-            k = math.sin(math.pi * seg(t, end, end + 0.28))
-            lit = not still and t < end + 1 / FPS
-            paste(c, self.flare if lit else self.final, x, y, scale=1 + 0.045 * k)
+            paste(c, self.final, x, y)
             return
         a = anim(t, start, 0.12)
         for dx, sp in self.static:
@@ -115,40 +97,29 @@ def _blur(img, radius):
     return small.resize((W, H), Image.BICUBIC)
 
 
-_TOP_MASK = None
-
-
 def slide_up(prev, cur, e):
-    global _TOP_MASK
-    _TOP_MASK = _TOP_MASK or rounded_top_mask()
-    out = ImageEnhance.Brightness(prev).enhance(1 - 0.52 * e)
-    off = int(round((1 - e) * H * 0.72))
-    out.paste(cur, (0, off), _TOP_MASK if off else None)
+    """다음 지면이 아래에서 올라와 덮고, 이전 지면은 절반 속도로 밀려난다."""
+    out = Image.new("RGB", (W, H))
+    off = int(round((1 - e) * H))
+    out.paste(prev, (0, (off - H) // 2))
+    out.paste(cur, (0, off))
     return out
 
 
 def wipe_left(prev, cur, e):
-    """다음 장면이 왼쪽에서 오른쪽으로 쓸어 들어온다. 경계에 8px 라임 선."""
-    out = ImageEnhance.Brightness(prev).enhance(1 - 0.52 * e)
-    edge = int(round(e * (W + 60)))
-    d = ImageDraw.Draw(out)
-    d.rounded_rectangle((-80, 0, edge + 8, H), radius=56, fill=LIME, corners=(False, True, True, False))
-    m = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(m).rounded_rectangle((-80, 0, edge, H), radius=48, fill=255, corners=(False, True, True, False))
-    shift = int(round((1 - e) * -120))
-    out.paste(ImageChops.offset(cur, shift, 0) if shift else cur, (0, 0), m)
+    """다음 지면이 왼쪽에서 오른쪽으로 펼쳐진다."""
+    out = prev.copy()
+    edge = int(round(e * W))
+    if edge:
+        out.paste(cur.crop((0, 0, edge, H)), (0, 0))
     return out
 
 
 def iris(prev, cur, e, center=(W // 2, 640)):
-    """히어로 위치에서 원형으로 열린다."""
-    out = ImageEnhance.Brightness(prev).enhance(1 - 0.52 * e)
+    """원형으로 열린다."""
+    out = prev.copy()
     cx, cy = center
     r = e * (math.hypot(max(cx, W - cx), max(cy, H - cy)) + 20)
-    m = Image.new("L", (W // 2, H // 2), 0)
-    ImageDraw.Draw(m).ellipse([v / 2 for v in (cx - r, cy - r, cx + r, cy + r)], fill=255)
-    out.paste(Image.new("RGB", (W, H), LIME), (0, 0), m.resize((W, H), Image.BILINEAR))
-    r = max(0, r - 10)
     m = Image.new("L", (W // 2, H // 2), 0)
     ImageDraw.Draw(m).ellipse([v / 2 for v in (cx - r, cy - r, cx + r, cy + r)], fill=255)
     out.paste(cur, (0, 0), m.resize((W, H), Image.BILINEAR))

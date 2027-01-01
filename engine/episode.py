@@ -13,7 +13,7 @@ from motion import TRANSITIONS
 
 KST = ZoneInfo("Asia/Seoul")
 WEEKDAYS = "월화수목금토일"
-TEXT_W = 850                               # 세로 바 옆 본문 최대 폭(릴스 기준)
+TEXT_W = 888                               # 본문 최대 폭(릴스 기준)
 
 
 class EpisodeError(Exception):
@@ -31,7 +31,11 @@ class Item:
     days_left: int
     dday: str
     urgent: bool
-    look: dict                  # 포스터 path(없으면 None)·tone
+    poster: Path                # 없으면 None
+
+    @property
+    def sub_line(self):
+        return f"{int(self.rank)}위  {self.sub}"
 
 
 @dataclass
@@ -111,24 +115,21 @@ def _transition(d, where):
     return name, tr.get("dur_s", TRANSITIONS[name][1])
 
 
-def _look(d, where, base, warnings):
-    """포스터 관련 필드. 파일이 없거나 너무 작으면 경고하고 path=None(3D 숫자로 대체)."""
-    tone = d.get("duotone", "none")
-    if tone not in ("none", "lime", "off"):
-        raise EpisodeError(f"{where}.duotone은 none / lime / off 중 하나여야 합니다: {tone!r}")
+def _poster(d, where, base, warnings):
+    """포스터 경로. 파일이 없거나 너무 작으면 경고하고 None(제목이 지면을 채운다)."""
     path = base / d["poster"] if d.get("poster") else None
     if path and not path.exists():
-        warnings.append(f"{where}: 포스터 {d['poster']} 없음 → 3D 순위 숫자로 대체")
-        path = None
-    elif path:
+        warnings.append(f"{where}: 포스터 {d['poster']} 없음 → 활자 지면으로 대체")
+        return None
+    if path:
         with Image.open(path) as im:
             if max(im.size) < 1000:
-                warnings.append(f"{where}: 포스터가 작습니다({im.width}×{im.height}, 장변 1000px 이상 필요) → 3D 순위 숫자로 대체")
-                path = None
-    return {"path": path, "tone": tone}
+                warnings.append(f"{where}: 포스터가 작습니다({im.width}×{im.height}, 장변 1000px 이상 필요) → 활자 지면으로 대체")
+                return None
+    return path
 
 
-def _item(r, where, published, threshold, look):
+def _item(r, where, published, threshold, poster):
     prize = _get(r, "prize", where, dict)
     dl = _get(r, "deadline", where, dict)
     kind = _get(prize, "kind", f"{where}.prize")
@@ -144,10 +145,10 @@ def _item(r, where, published, threshold, look):
         rank=_get(r, "rank", where, str), title=_lines(r, "title", where, 2), sub=_get(r, "sub", where, str),
         prize_kind=kind, prize_value=_get(prize, "value", f"{where}.prize", int),
         deadline=f"{at.month}.{at.day} ({WEEKDAYS[at.weekday()]}) " + (f"{at:%H:%M} {label}" if timed else f"{label} · 시각 미표기"),
-        days_left=days, dday="D-DAY" if days == 0 else f"D-{days}", urgent=days <= threshold, look=look)
+        days_left=days, dday="D-DAY" if days == 0 else f"D-{days}", urgent=days <= threshold, poster=poster)
     for text, weight, size, maxw in [(s, "ExtraBold", 56, TEXT_W) for s in item.title] + [
-            (f"NO.{item.rank} — {item.sub}", "Medium", 24, TEXT_W), (item.deadline, "Medium", 24, TEXT_W - 190),
-            (fmt_prize(kind, item.prize_value), "Black", 40, TEXT_W)]:
+            (item.sub_line, "SemiBold", 24, TEXT_W), (item.deadline, "SemiBold", 24, TEXT_W - 190),
+            (fmt_prize(kind, item.prize_value), "ExtraBold", 40, TEXT_W)]:
         _check_width(text, weight, size, maxw, where)
     return item
 
@@ -166,7 +167,7 @@ def load_episode(path):
     if not 1 <= len(ritems) <= 5:
         raise EpisodeError(f"items는 1~5개여야 합니다: {len(ritems)}개")
     warnings = []
-    items = [_item(r, f"items[{i}]", published, threshold, _look(r, f"items[{i}]", path.parent, warnings))
+    items = [_item(r, f"items[{i}]", published, threshold, _poster(r, f"items[{i}]", path.parent, warnings))
              for i, r in enumerate(ritems)]
     ranks = [it.rank for it in items]
     if len(set(ranks)) != len(ranks):
@@ -179,10 +180,10 @@ def load_episode(path):
     usd = sum(it.prize_value for it in items if it.prize_kind == "usd")
     if _get(cover, "total_usd", "cover", int) != usd:
         warnings.append(f"cover.total_usd({cover['total_usd']:,})가 항목 USD 합계({usd:,})와 다릅니다.")
-    for s in cover["headline"]:
+    for s in [*cover["headline"], cover["punch"]]:
         _check_width(s, "ExtraBold", 56, TEXT_W, "cover.headline")
-    _check_width(cover["foot"], "Medium", 24, TEXT_W, "cover.foot")
-    cover["look"] = _look(cover, "cover", path.parent, warnings)
+    _check_width(cover["foot"], "SemiBold", 24, TEXT_W, "cover.foot")
+    cover["poster_path"] = _poster(cover, "cover", path.parent, warnings)
     cta = dict(_get(raw, "cta", "data", dict))
     if len(_lines(cta, "lines", "cta", 5)) != 5:
         raise EpisodeError("cta.lines는 5줄이어야 합니다.")

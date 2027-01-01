@@ -52,8 +52,8 @@ def make_sfx(plan, n):
         blip(t0 + ev["counter_end"], 1760.0, 0.22, 0.06, 0.044, 0.1)
         blip(t0 + ev["dday_pop"], 1318.5, 0.22, 0.06, 0.048, -0.1)
     t0, ev = cta["start_s"], cta["events"]
-    blip(t0 + ev["sticker_pop"], 1318.5, 0.25, 0.07, 0.068, 0.0)
-    blip(t0 + ev["sticker_pop"], 1568.0, 0.30, 0.09, 0.046, -0.15)
+    blip(t0 + ev["keyword_in"], 1318.5, 0.25, 0.07, 0.068, 0.0)
+    blip(t0 + ev["keyword_in"], 1568.0, 0.30, 0.09, 0.046, -0.15)
     blip(t0 + ev["foot_in"], 2093.0, 0.35, 0.12, 0.028, 0.2)
     return buf
 

@@ -17,7 +17,7 @@ WIN = 1024
 EVENT_BEATS = {
     "cover": {"counter_start": 0.5, "counter_end": 2, "foot_in": 2},
     "item": {"sub_in": 0.5, "title_in": 1, "counter_start": 1.5, "counter_end": 3, "dday_pop": 4},
-    "cta": {"l1_in": 0.5, "sticker_pop": 1, "l2_in": 1.5, "dm_in": [2, 2.5], "foot_in": 4},
+    "cta": {"l1_in": 0.5, "keyword_in": 1, "l2_in": 1.5, "dm_in": [2, 2.5], "foot_in": 4},
 }
 
 

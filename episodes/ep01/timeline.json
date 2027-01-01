@@ -98,7 +98,7 @@
    "beats": 8,
    "events": {
     "l1_in": 0.3,
-    "sticker_pop": 0.6,
+    "keyword_in": 0.6,
     "l2_in": 0.9,
     "dm_in": [
      1.2,

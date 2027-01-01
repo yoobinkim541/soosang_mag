@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
 """공통 크롬 + Timeline + 릴스 프레임 파이프라인."""
-import math, os, subprocess, time
+import functools, os, subprocess, time
 import multiprocessing as mp
-from PIL import Image, ImageDraw
+from PIL import Image
 from core import *
-from layout import M, RIGHT, REEL
+from layout import M, REEL
 from motion import TRANSITIONS
 from scenes import build_scenes
 
 
+@functools.lru_cache
 def watermark(color, mark, logo_px, fs):
-    """상단 중앙 워터마크: 로고 심볼 + SOOSANG.MAG. color=글자·S 색, mark=각(角) 마크 색"""
+    """워터마크: 로고 심볼 + SOOSANG.MAG. color=글자·S 색, mark=각(角) 마크 색"""
     src = Image.open(f"{ROOT}/brand/soosang_profile.png").convert("RGB").crop((240, 240, 784, 784))
     r, _, b = src.split()
     mask = r.point(lambda v: clamp((v - 40) * 2, 0, 255)).resize((logo_px, logo_px), Image.LANCZOS)
@@ -27,34 +28,23 @@ def watermark(color, mark, logo_px, fs):
 
 
 class Chrome:
-    """전 장면 공통: 상단 중앙 워터마크 + 가는 진행 바"""
-    TRACK = {"dark": (62, 65, 73), "light": (212, 209, 201)}
-    FILL = {"dark": OFF, "light": BG}
+    """전 장면 공통 머리글: 왼쪽 워터마크, 오른쪽 쪽번호"""
 
-    def __init__(self, lay):
-        self.lay = lay
-        self.mark = {k: watermark(col, m, 30, 26) for k, col, m in (("dark", OFF, LIME), ("light", BG, BG))}
+    def __init__(self, lay, n):
+        self.lay, self.n = lay, n
 
-    def draw(self, c, theme, idx, frac, n, wm_scale=1.0):
-        """idx번째 칸을 frac(0~1)만큼 채운 n분할 진행 바"""
-        d = ImageDraw.Draw(c)
-        paste(c, self.mark[theme], (M + RIGHT) / 2, self.lay.wm, anchor="c", scale=wm_scale)
-        gap, y = 8, self.lay.bar
-        sw = (RIGHT - M - gap * (n - 1)) / n
-        for i in range(n):
-            x0 = int(round(M + i * (sw + gap)))
-            d.rectangle((x0, y, int(round(x0 + sw)), y + 3), fill=self.TRACK[theme])
-            f = 1.0 if i < idx else clamp(frac) if i == idx else 0.0
-            if f > 0:
-                d.rectangle((x0, y, int(round(x0 + sw * f)), y + 3), fill=self.FILL[theme])
+    def draw(self, c, scene, idx):
+        mark = LIME if scene.page == BG else scene.ink
+        paste(c, watermark(scene.ink, mark, 34, 28), M, self.lay.head)
+        paste(c, text_sprite(f"{idx + 1}/{self.n}", "SemiBold", 30, scene.ink), self.lay.right, self.lay.head, anchor="r")
+        return c
 
 
 class Timeline:
     def __init__(self, ep, plan):
-        self.scenes = build_scenes(ep, plan["scenes"], Backgrounds(), REEL)
+        self.scenes = build_scenes(ep, plan["scenes"], REEL)
         self.starts = [p["start_s"] for p in plan["scenes"]]
-        self.total_frames = plan["total_frames"]
-        self.chrome = Chrome(REEL)
+        self.chrome = Chrome(REEL, len(self.scenes))
         self.trans = [TRANSITIONS[name][0] for name, _ in ep.transitions]
         self.trans_dur = [dur for _, dur in ep.transitions]
         self.final_cache = {}
@@ -65,27 +55,23 @@ class Timeline:
                 return i
         return 0
 
+    def page(self, i, local):
+        """머리글까지 인쇄된 한 장. 전환 때 머리글도 지면과 함께 넘어간다."""
+        return self.chrome.draw(self.scenes[i].render(local), self.scenes[i], i)
+
     def final_frame(self, i):
         if i not in self.final_cache:
-            s = self.scenes[i]
-            self.final_cache[i] = s.render(s.dur - 0.001)
+            self.final_cache[i] = self.page(i, self.scenes[i].dur - 0.001)
         return self.final_cache[i]
 
     def frame(self, t):
         idx = self.scene_at(t)
-        s = self.scenes[idx]
         local = max(0.0, t - self.starts[idx])
-        theme = s.theme
-        res = s.render(local)
+        res = self.page(idx, local)
         dur = self.trans_dur[idx]
         if idx > 0 and local < dur:
             # 컷 프레임에서 이미 움직임이 보이도록 한 프레임 앞선 진행률을 쓴다
-            e = ease_out_quart((local + 1 / FPS) / dur)
-            res = self.trans[idx](self.final_frame(idx - 1), res, e)
-            if e < 0.5:
-                theme = self.scenes[idx - 1].theme
-        wm = 1 + 0.04 * math.sin(math.pi * seg(local, 0, 0.5)) if idx else 1.0
-        self.chrome.draw(res, theme, idx, local / s.dur, len(self.scenes), wm)
+            res = self.trans[idx](self.final_frame(idx - 1), res, ease_out_quart((local + 1 / FPS) / dur))
         return res
 
 
@@ -116,6 +102,7 @@ def render_video(ep, plan, out):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
            "-r", str(FPS), "-i", "-", "-an",
+           "-vf", "scale=out_color_matrix=bt709:out_range=tv",       # 태그와 같은 행렬로 변환해야 단색 지면의 브랜드 색이 맞는다
            "-c:v", "libx264", "-preset", "medium", "-crf", "17",
            "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2",
            "-x264-params", "keyint=60:min-keyint=30",
