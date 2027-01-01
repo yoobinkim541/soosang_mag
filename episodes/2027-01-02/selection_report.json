@@ -1,0 +1,581 @@
+{
+  "date": "2027-01-02",
+  "weekday": "토",
+  "mode_requested": "auto",
+  "mode": "theme",
+  "cutoff": "2027-01-02T18:00:00+09:00",
+  "generated_at": "2027-01-02T01:40:53+09:00",
+  "sources": {
+    "radar": {
+      "file": "work/Hackertons/data/contest-radar-2027-01-01.json",
+      "items": 129,
+      "generated_at": "2027-01-01T09:50:00+09:00"
+    },
+    "hackertons": {
+      "from": "gh api",
+      "rows": 130,
+      "radar_matched": 129
+    },
+    "notion_doc": {
+      "file": "memory/topics/notion-contest-tracker/docs/in-progress-2027.md",
+      "schedule_items": 34,
+      "hold_clauses": 3
+    }
+  },
+  "notes": [],
+  "candidate_count": 130,
+  "covered_episodes": [
+    "ep01"
+  ],
+  "eligible_count": 98,
+  "theme_scores": {
+    "ai-film": {
+      "label": "AI 영화·영상",
+      "count": 34,
+      "counted": 21,
+      "score": 259.1
+    },
+    "global-hackathon": {
+      "label": "글로벌 해커톤",
+      "count": 45,
+      "counted": 31,
+      "score": 256.8
+    },
+    "physical-ai": {
+      "label": "피지컬 AI·로보틱스",
+      "count": 9,
+      "counted": 7,
+      "score": 183.2
+    },
+    "ai-data": {
+      "label": "AI·데이터 경진대회",
+      "count": 13,
+      "counted": 10,
+      "score": 260.9
+    }
+  },
+  "theme_rotation": {
+    "index": 0,
+    "id": "ai-film"
+  },
+  "theme": {
+    "id": "ai-film",
+    "label": "AI 영화·영상"
+  },
+  "item_count": 5,
+  "selected": [
+    {
+      "position": 1,
+      "name": "뉴테이크 AI 영상 공모전 — NEW TAKE ON AI",
+      "title": [
+        "뉴테이크 AI 영상 공모전",
+        "NEW TAKE ON AI"
+      ],
+      "sub": "현금 2,200만 원 포함 총 5,024만 원 상당, 만 14세 이상",
+      "copy": "editorial",
+      "deadline_kst": "2027-01-05T23:59:00+09:00",
+      "time_known": true,
+      "prize": {
+        "kind": "krw",
+        "value": 2200
+      },
+      "prize_basis": "총 원화액",
+      "url": "https://aikive.com/event/801d4e8cf26949ddba0ed968517f1e05",
+      "url_source": "https://linkareer.com/activity/367347",
+      "field": "AI 영상·숏폼",
+      "status": "참가미정(접수 중·2027-01-05 23:59)",
+      "score": 60.70629778437484,
+      "breakdown": {
+        "days_left": 3,
+        "urgency": 27.5,
+        "prize_manwon": 5024.0,
+        "prize_pts": 22.2,
+        "status_pts": 3.0,
+        "theme_pts": 8.0,
+        "score": 60.7
+      },
+      "theme_match": true
+    },
+    {
+      "position": 2,
+      "name": "Picsart × Seedance 2.6: My Best Creation AI 영상 챌린지",
+      "title": [
+        "Picsart × Seedance 2.6",
+        "AI 영상 챌린지"
+      ],
+      "sub": "Seedance 2.6로 만든 15초~4분 영상, 5명에 $5,000씩",
+      "copy": "editorial",
+      "deadline_kst": "2027-01-05T00:00:00+09:00",
+      "time_known": true,
+      "prize": {
+        "kind": "usd",
+        "value": 25000
+      },
+      "prize_basis": "총 달러액",
+      "url": "https://picsart.com/challenges/picsart-x-seedance-26-my-best-creation-6b292c3ffc49c0cd042b5f66/",
+      "url_source": "https://picsart.com/picsart-seedance-2-6-challenge-official-rules/",
+      "field": "AI 영상·숏폼(해외 AI 영상 챌린지, Picsart Challenges)",
+      "status": "신규·참가미정(노션 등록·5명 각 $5,000(총 $25,000)·무료·만 18세 이상·Seedance 2.6 생성 필수·15초~4분·1080p·Picsart Challenges 제출·2027-01-05 00:00 ",
+      "score": 59.764408266101654,
+      "breakdown": {
+        "days_left": 3,
+        "urgency": 27.5,
+        "prize_manwon": 3500.0,
+        "prize_pts": 21.3,
+        "status_pts": 3.0,
+        "theme_pts": 8.0,
+        "score": 59.8
+      },
+      "theme_match": true
+    },
+    {
+      "position": 3,
+      "name": "제1회 AIMMOVIE AI Film Awards (에임무비 AI 영화 공모전)",
+      "title": [
+        "제1회 AIMMOVIE",
+        "AI Film Awards"
+      ],
+      "sub": "AI로 만든 5~30분 영화, 관객투표 70%로 15편 시상",
+      "copy": "editorial",
+      "deadline_kst": "2027-01-10T23:59:00+09:00",
+      "time_known": true,
+      "prize": {
+        "kind": "krw",
+        "value": 730
+      },
+      "prize_basis": "총 원화액",
+      "url": "https://awards.aimmovie.com/",
+      "url_source": "https://awards.aimmovie.com/guide",
+      "field": "AI 영상·숏폼(AI 영화)",
+      "status": "신규·참가미정(노션 등록·기존 작품 재출품 가능·관객투표 70%)",
+      "score": 44.0,
+      "breakdown": {
+        "days_left": 8,
+        "urgency": 15.0,
+        "prize_manwon": 1000.0,
+        "prize_pts": 18.0,
+        "status_pts": 3.0,
+        "theme_pts": 8.0,
+        "score": 44.0
+      },
+      "theme_match": true
+    },
+    {
+      "position": 4,
+      "name": "Cheer with Miora — Year End AI Video Contest (연말 AI 영상 공모전) (Miora · Tencent Cloud International)",
+      "title": [
+        "Cheer with Miora",
+        "연말 AI 영상 공모전"
+      ],
+      "sub": "Miora로 만든 60초+ 단편, 드라마 트랙 대상 $2,500",
+      "copy": "editorial",
+      "deadline_kst": "2027-01-11T00:59:00+09:00",
+      "time_known": true,
+      "prize": {
+        "kind": "usd",
+        "value": 10000
+      },
+      "prize_basis": "총 달러액",
+      "url": "https://miora.design/arena/activity/7",
+      "url_source": "https://ai-radar.kr/contests/Year-End-Cheer-with-Miora-5c2803.html",
+      "field": "AI 영상·숏폼(해외 AI 영상 공모, 무료·연말 시즌 한정)",
+      "status": "신규·참가미정(노션 등록·총 $10,000 현금·무료·만 18세 이상 개인·Miora 제작 필수·2027-01-11 00:59 KST 마감·D-10)",
+      "score": 42.37676821406943,
+      "breakdown": {
+        "days_left": 9,
+        "urgency": 12.5,
+        "prize_manwon": 1400.0,
+        "prize_pts": 18.9,
+        "status_pts": 3.0,
+        "theme_pts": 8.0,
+        "score": 42.4
+      },
+      "theme_match": true
+    },
+    {
+      "position": 5,
+      "name": "GenRank.com 개발·영상 공모전 2027",
+      "title": [
+        "GenRank.com",
+        "개발·영상 공모전"
+      ],
+      "sub": "AI 추천 지수 서비스로 앱·영상 만들기, 총상금 1,000만 원",
+      "copy": "editorial",
+      "deadline_kst": "2027-01-11T23:59:00+09:00",
+      "time_known": true,
+      "prize": {
+        "kind": "krw",
+        "value": 1000
+      },
+      "prize_basis": "총 원화액",
+      "url": "https://www.genrank.com/ko-kr/contest",
+      "url_source": "https://linkareer.com/activity/372069",
+      "field": "해커톤·IT 개발 / AI 영상·숏폼",
+      "status": "신규·참가미정(노션 등록·접수 12/21 00:00 시작~2027-01-11 23:59·개인 또는 2~4인 팀·개발+영상 동시 참가 가능·D-10)",
+      "score": 41.5,
+      "breakdown": {
+        "days_left": 9,
+        "urgency": 12.5,
+        "prize_manwon": 1000.0,
+        "prize_pts": 18.0,
+        "status_pts": 3.0,
+        "theme_pts": 8.0,
+        "score": 41.5
+      },
+      "theme_match": true
+    }
+  ],
+  "excluded_count": 62,
+  "excluded_summary": {
+    "순위 밖": 29,
+    "마감 지남/임박": 13,
+    "이미 제출·참가·중단": 10,
+    "기출품 중복(지난 회차)": 5,
+    "출품료 과다": 2,
+    "미검증 후보": 1,
+    "마감일 미상": 1,
+    "같은 주최 중복": 1
+  },
+  "excluded": [
+    {
+      "name": "앵커(ANCHOR) Winter AI 해커톤",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-28 00:00 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "[자뎅] 2026 까페모리 대학생 말차 숏폼 영상 공모전",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-27 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "제7회 국립대학육성사업 영상콘텐츠 공모전",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-27 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "2027 제주들불축제 전국 아이디어 공모",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-28 18:00 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "한국벤처투자 '스타트업에 날개를!' 대국민 AI 영상 공모전",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-29 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "The ReelFlix AI Series Competition",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-31 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "봄날엔 [봄날엔, Ai런 맛 어때?] 공모전",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-31 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "2026 SCENE AI·실사 웹드라마 공모전",
+      "reason": "마감 지남/임박",
+      "detail": "2026-12-31 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "CSAI RESEARCH — WINTER 26",
+      "reason": "마감 지남/임박",
+      "detail": "2027-01-01 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "OMNI AI FILM FESTIVAL TOKYO 2027 — Commercial 부문",
+      "reason": "마감 지남/임박",
+      "detail": "2027-01-01 16:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "FlovaAI × HappyWan × Alibaba Cloud AI Video Contest",
+      "reason": "마감 지남/임박",
+      "detail": "2027-01-01 16:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "우석대 2027 AI 직무 실무 과제 경진대회",
+      "reason": "마감 지남/임박",
+      "detail": "2027-01-01 23:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "ZENprep Global AI Marketing Challenge",
+      "reason": "이미 제출·참가·중단",
+      "detail": "기획서 제출 완료·결과 대기(노션 ⏳·ZC27-3ZSW6X)"
+    },
+    {
+      "name": "Hack-mas 2026 — Fly.io Personal Agent Hackathon (Sprites)",
+      "reason": "마감 지남/임박",
+      "detail": "2027-01-02 16:59 KST ≤ 기준 01-02 18:00"
+    },
+    {
+      "name": "2027 국내외 대학생 학습과학 해커톤 (총상금 600만원) (서울대학교 학습과학연구소 AI기반교육연구센터)",
+      "reason": "기출품 중복(지난 회차)",
+      "detail": "ep01"
+    },
+    {
+      "name": "제1회 서울국제AI광고영상제 (SIADAFF)",
+      "reason": "출품료 과다",
+      "detail": "출품권 유료(금액 미확인)"
+    },
+    {
+      "name": "울산항 해상 벙커링 솔루션 아이디어 공모전 (울산항만공사)",
+      "reason": "이미 제출·참가·중단",
+      "detail": "제출완료(참가신청 2026-12-07 19:25 · 본 제안서 「벙커링 세이프 슬롯(Safe Slot)」 6쪽 PDF 2027-01-01 12:"
+    },
+    {
+      "name": "Bank in Terminal — 바이올렛페이 × 스위프 금융 AI 해커톤",
+      "reason": "출품료 과다",
+      "detail": "참가비 33,333원"
+    },
+    {
+      "name": "2027 Beyond Your Imagination AI 숏폼 콘테스트",
+      "reason": "이미 제출·참가·중단",
+      "detail": "제출완료(결과대기·노션 ⏳)"
+    },
+    {
+      "name": "제1회 멜로이 대학생 AI 채팅 콘텐츠 공모전",
+      "reason": "이미 제출·참가·중단",
+      "detail": "제출완료(노션)"
+    },
+    {
+      "name": "비비드(VIVID) RE:PLAY 2.5 AI 영상 창작 공모전",
+      "reason": "이미 제출·참가·중단",
+      "detail": "제출완료(중복제외)(12/29 13:14 KST VIVID 메일 — 리장르 미션 출품작 검수 통과 · 노션 ⏳ · 마감 2027-01-11 11"
+    },
+    {
+      "name": "Google Quantum AI — Verifiable Quantum Circuit Compilation (Kaggle)",
+      "reason": "기출품 중복(지난 회차)",
+      "detail": "ep01"
+    },
+    {
+      "name": "KlingAI x OpenArt Global Original Animation Challenge (OpenArt × Kling AI)",
+      "reason": "기출품 중복(지난 회차)",
+      "detail": "ep01"
+    },
+    {
+      "name": "무신사 스튜디오 대학생 AI 브랜드 필름 공모전",
+      "reason": "이미 제출·참가·중단",
+      "detail": "제출완료(결과대기·노션 ⏳)"
+    },
+    {
+      "name": "10,000 Parallel Universes × Kling Original Anime Contest — TapNow Track (TapNow × Kling AI)",
+      "reason": "기출품 중복(지난 회차)",
+      "detail": "ep01"
+    },
+    {
+      "name": "University of Washington — SMART Buildings (NeurIPS 2026 Competition Track · Kaggle)",
+      "reason": "이미 제출·참가·중단",
+      "detail": "참가 · 룰 수락 완료(2026-12-22 10:24 KST yoobinkim06 · 노션 등록·RL·빌딩 HVAC 제어(지능제어)·총 $40,"
+    },
+    {
+      "name": "[키움증권] 제1회 AI 트레이딩 에이전트 해커톤",
+      "reason": "이미 제출·참가·중단",
+      "detail": "제출완료(2026-12-23 04:15 참가 신청서 제출 · 개인 「NL-Quant」 · 노션 ⏳)"
+    },
+    {
+      "name": "2026–27 스토리리그 AI 영상 예고편 공모전",
+      "reason": "이미 제출·참가·중단",
+      "detail": "제출완료(노션 결과대기)"
+    },
+    {
+      "name": "2027 제2회 Superb AI X BDAI Vision AI 해커톤",
+      "reason": "이미 제출·참가·중단",
+      "detail": "진행중 · 참가신청 완료(2026-12-24 13:35 · 개인 · yoobinkim06 · 노션 🔥 · 온보딩 2027-01-04 19:00 "
+    },
+    {
+      "name": "제1회 PICK 쇼츠 어워즈 (픽엔터테인먼트)",
+      "reason": "미검증 후보",
+      "detail": "미검증 후보(공식 원문 미확인·위비티만 확인·만 19세 이상·SNS 업로드형·2027-02-28)"
+    },
+    {
+      "name": "Emotion in Motion (Hackster × Arduino × Renesas)",
+      "reason": "기출품 중복(지난 회차)",
+      "detail": "ep01"
+    },
+    {
+      "name": "2026 복권기금 아이디어 공모전 — 생활신호 안부망 (기획예산처 복권위원회)",
+      "reason": "마감일 미상",
+      "detail": "상시 접수"
+    },
+    {
+      "name": "Picsart Made With Firegoat 1.0 AI 영상 챌린지",
+      "reason": "같은 주최 중복",
+      "detail": "picsart — 'Picsart × Seedance 2.6: My Best Creation AI 영상 챌린지' 선정"
+    },
+    {
+      "name": "Picsart Made With Firegoat 1.0 AI 영상 챌린지",
+      "reason": "순위 밖",
+      "detail": "점수 52.3",
+      "score": 52.264408266101654
+    },
+    {
+      "name": "AI Action — Alibaba Cloud AI Film Competition (HappyWan)",
+      "reason": "순위 밖",
+      "detail": "점수 39.0",
+      "score": 39.03163503061984
+    },
+    {
+      "name": "[왕건카레] 전국 대학생 AI 숏폼 공모전",
+      "reason": "순위 밖",
+      "detail": "점수 37.3",
+      "score": 37.30617997398389
+    },
+    {
+      "name": "Cascade Greenlight — AI Film Competition (Cascade Studio)",
+      "reason": "순위 밖",
+      "detail": "점수 35.9",
+      "score": 35.87676821406943
+    },
+    {
+      "name": "제1회 K헤리티지 국제 AI영화제 (K-HIAIFF)",
+      "reason": "순위 밖",
+      "detail": "점수 34.7",
+      "score": 34.72545505663595
+    },
+    {
+      "name": "Lumos AI Short Film Competition ($25,000) (Vuslat MMC · Lumos AI Studio)",
+      "reason": "순위 밖",
+      "detail": "점수 32.3",
+      "score": 32.264408266101654
+    },
+    {
+      "name": "KimHit AI Short Drama Awards (金魚AI短劇大獎賽)",
+      "reason": "순위 밖",
+      "detail": "점수 31.0",
+      "score": 31.0
+    },
+    {
+      "name": "제1회 대성 AI 영상 광고 공모전 (대성쎌틱에너시스 × 대성히트에너시스)",
+      "reason": "순위 밖",
+      "detail": "점수 30.8",
+      "score": 30.806179973983888
+    },
+    {
+      "name": "KLING NEW SHORTS, ROLL! (Kling 4.5 Preview × SeaArt Track)",
+      "reason": "순위 밖",
+      "detail": "점수 29.9",
+      "score": 29.87676821406943
+    },
+    {
+      "name": "코스노리, 상상 그 이상 2027 코스노리 AI 영상 공모전",
+      "reason": "순위 밖",
+      "detail": "점수 29.7",
+      "score": 29.68366011384102
+    },
+    {
+      "name": "Kaggle Santa 2026 - The Elf Calculator",
+      "reason": "순위 밖",
+      "detail": "점수 29.1",
+      "score": 29.07058824008554
+    },
+    {
+      "name": "PicLumen × HappyWan AI Video Contest",
+      "reason": "순위 밖",
+      "detail": "점수 28.5",
+      "score": 28.4898633227376
+    },
+    {
+      "name": "YouCam Muse AI Music Video Challenge (Perfect Corp.)",
+      "reason": "순위 밖",
+      "detail": "점수 27.7",
+      "score": 27.737484272986553
+    },
+    {
+      "name": "SoundBoost Video Awards 2026",
+      "reason": "순위 밖",
+      "detail": "점수 25.8",
+      "score": 25.810083982472943
+    },
+    {
+      "name": "2027 KRISS 60초 숏폼 공모전 「측정으로 소개해요」",
+      "reason": "순위 밖",
+      "detail": "점수 24.8",
+      "score": 24.806179973983888
+    },
+    {
+      "name": "우분투하우스 AI 영상 공모전",
+      "reason": "순위 밖",
+      "detail": "점수 24.8",
+      "score": 24.806179973983888
+    },
+    {
+      "name": "제44회 부산국제단편영화제 인공지능(AI) 경쟁",
+      "reason": "순위 밖",
+      "detail": "점수 23.5",
+      "score": 23.5
+    },
+    {
+      "name": "nAIver Best AI Video · January (1월 nAIver 베스트 AI 영상) (nAIvy)",
+      "reason": "순위 밖",
+      "detail": "점수 21.2",
+      "score": 21.193820026016112
+    },
+    {
+      "name": "제1회 제주AI국제시네마어워즈 2027 (The 1st Jeju AI International Cinema Awards)",
+      "reason": "순위 밖",
+      "detail": "점수 13.5",
+      "score": 13.5
+    },
+    {
+      "name": "피자먹다 AI 영상 공모전 — 1인 피자 과거시험 (㈜피자이노베이션)",
+      "reason": "순위 밖",
+      "detail": "점수 11.0",
+      "score": 11.0
+    },
+    {
+      "name": "BLOOM: Generative AI Film Contest (C3Film × LightKing)",
+      "reason": "순위 밖",
+      "detail": "점수 11.0",
+      "score": 11.0
+    },
+    {
+      "name": "제2회 일중 국제 애니메이션 AI 영화제 (JCIAFF 2027)",
+      "reason": "순위 밖",
+      "detail": "점수 11.0",
+      "score": 11.0
+    },
+    {
+      "name": "제3회 HKUST AI Film Festival 2027 'Pulsant'",
+      "reason": "순위 밖",
+      "detail": "점수 11.0",
+      "score": 11.0
+    },
+    {
+      "name": "MetaMorph x TapNow — Spring Activation 2027 (MetaMorph Award × TapNow)",
+      "reason": "순위 밖",
+      "detail": "점수 11.0",
+      "score": 11.0
+    },
+    {
+      "name": "EU–China Film Festival 2027 AI Cinema & Future Storytelling",
+      "reason": "순위 밖",
+      "detail": "점수 11.0",
+      "score": 11.0
+    },
+    {
+      "name": "SCENE BL·로맨스판타지 숏드라마 공모전 (2027)",
+      "reason": "순위 밖",
+      "detail": "점수 6.0",
+      "score": 6.0
+    },
+    {
+      "name": "남이섬 AI 영상 광고 숏폼 겨울 공모전",
+      "reason": "순위 밖",
+      "detail": "점수 6.0",
+      "score": 6.0
+    },
+    {
+      "name": "The Soft Below: Dark Shorts, Vol. 1 (60초 다크 코미디 AI 단편)",
+      "reason": "순위 밖",
+      "detail": "점수 6.0",
+      "score": 6.0
+    },
+    {
+      "name": "+RAIN Film Festival 2027 (Universitat Pompeu Fabra)",
+      "reason": "순위 밖",
+      "detail": "점수 6.0",
+      "score": 6.0
+    }
+  ],
+  "scoring_note": "점수의 상금 항목은 소스 공고의 상금 원문에서 자동으로 읽은 금액 기준(달러는 1,400원 환산)이라 editorial.json이 표시 상금을 현금 기준으로 덮어쓴 항목과 다를 수 있다. 순위 판단용이며 표시에는 쓰지 않는다."
+}

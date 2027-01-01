@@ -1,0 +1,95 @@
+{
+  "id": "2027-01-02",
+  "ep_label": "2027.01.02",
+  "published_at": "2027-01-02T09:00:00+09:00",
+  "kicker": "토요일 테마 특집 · AI 영화·영상",
+  "cover": {
+    "headline": [
+      "지금 도전할",
+      "AI 영화·영상"
+    ],
+    "punch": "공모전 5"
+  },
+  "items": [
+    {
+      "title": [
+        "뉴테이크 AI 영상 공모전",
+        "NEW TAKE ON AI"
+      ],
+      "sub": "현금 2,200만 원 포함 총 5,024만 원 상당, 만 14세 이상",
+      "prize": {
+        "kind": "krw",
+        "value": 2200
+      },
+      "deadline": {
+        "label": "출품 마감",
+        "at": "2027-01-05T23:59:00+09:00"
+      },
+      "url": "https://aikive.com/event/801d4e8cf26949ddba0ed968517f1e05"
+    },
+    {
+      "title": [
+        "Picsart × Seedance 2.6",
+        "AI 영상 챌린지"
+      ],
+      "sub": "Seedance 2.6로 만든 15초~4분 영상, 5명에 $5,000씩",
+      "prize": {
+        "kind": "usd",
+        "value": 25000
+      },
+      "deadline": {
+        "label": "출품 마감",
+        "at": "2027-01-05T00:00:00+09:00"
+      },
+      "url": "https://picsart.com/challenges/picsart-x-seedance-26-my-best-creation-6b292c3ffc49c0cd042b5f66/"
+    },
+    {
+      "title": [
+        "제1회 AIMMOVIE",
+        "AI Film Awards"
+      ],
+      "sub": "AI로 만든 5~30분 영화, 관객투표 70%로 15편 시상",
+      "prize": {
+        "kind": "krw",
+        "value": 730
+      },
+      "deadline": {
+        "label": "출품 마감",
+        "at": "2027-01-10T23:59:00+09:00"
+      },
+      "url": "https://awards.aimmovie.com/"
+    },
+    {
+      "title": [
+        "Cheer with Miora",
+        "연말 AI 영상 공모전"
+      ],
+      "sub": "Miora로 만든 60초+ 단편, 드라마 트랙 대상 $2,500",
+      "prize": {
+        "kind": "usd",
+        "value": 10000
+      },
+      "deadline": {
+        "label": "출품 마감",
+        "at": "2027-01-11T00:59:00+09:00"
+      },
+      "url": "https://miora.design/arena/activity/7"
+    },
+    {
+      "title": [
+        "GenRank.com",
+        "개발·영상 공모전"
+      ],
+      "sub": "AI 추천 지수 서비스로 앱·영상 만들기, 총상금 1,000만 원",
+      "prize": {
+        "kind": "krw",
+        "value": 1000
+      },
+      "deadline": {
+        "label": "출품 마감",
+        "at": "2027-01-11T23:59:00+09:00"
+      },
+      "url": "https://www.genrank.com/ko-kr/contest"
+    }
+  ]
+}
