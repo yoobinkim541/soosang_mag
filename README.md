@@ -24,7 +24,7 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440
 | 싱크 리포트 | `out/ep01/timing_report.json` |
 
 **음악**: `audio/gen_bgm.wav`(44.1kHz WAV)를 넣으면 BPM·비트·드롭을 검출해 컷을 다시 맞춥니다. 없으면 자체 합성 베드를 씁니다.
-**포스터**: `episodes/<ep>/posters/`에 넣으면 3D 카드로 뜨고, 없으면 3D 순위 숫자가 대신합니다.
+**포스터**: `episodes/<ep>/posters/`에 넣으면 지면 폭을 꽉 채워 들어가고, 없으면 제목이 크게 지면을 채웁니다. 비율은 자유입니다.
 
 ## 에피소드 제작 체크리스트
 

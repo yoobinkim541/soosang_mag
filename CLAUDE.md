@@ -19,7 +19,7 @@ Claude Code가 이 저장소를 열자마자 구조를 파악하고 템플릿·�
 
 ```
 data.json ─► episode.py(검증·D-day) ─┬─► scenes.py + layout.py ─┬─ REEL  ─► make_video.py ─┐
-posters/ ─► visuals.py(3D 카드) ─────┘                          └─ SLIDE ─► slides.py       ├─► mp4 ─► verify_sync.py
+posters/ ─► visuals.py(포스터 창) ───┘                          └─ SLIDE ─► slides.py       ├─► mp4 ─► verify_sync.py
 베드 wav ─► timing.py ─► timing.json · timeline.json ─► audio2.py(컷·이벤트에 SFX) ─────────┘
 ```
 
@@ -40,13 +40,13 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440  # 3:4 변형(같�
 ## 3. 아키텍처
 
 - **`episode.py`** — `load_episode(path) -> Episode`. 필드·글자 폭·순위 중복·지난 마감·포스터를 검사하고 한국어 오류로 멈춘다. D-day, 긴급 여부(`urgent_threshold_days` 이하), 마감 문구(`1.11 (월) 16:59 보드 신청 마감`)는 `deadline.at`에서 계산한다. `{base_date}`는 게시일로 치환.
-- **`core.py`** — 팔레트, `font`, 이징, `text_sprite`/`paste`, 배경. `AUDIT`에 목록을 넣으면 `paste`가 글자별 대비·위치를 기록한다.
-- **`motion.py`** — `spring`, `pulse`, `TextReveal`(글자/단어 스태거), `NumberRoll`(자릿수 카운터), 전환 4종 `TRANSITIONS`(`slide_up`·`wipe_left`·`blur`·`iris`).
-- **`visuals.py`** — 히어로. `Poster`(흐린 배경 켄번즈 + 3D 카드 + 그림자), `Type3D`(포스터가 없을 때의 3D 숫자). `camera(u)`와 `put(depth)`로 층마다 다르게 민다.
+- **`core.py`** — 팔레트, `font`, 이징, `text_sprite`/`paste`. `AUDIT`에 목록을 넣으면 `paste`가 글자별 대비·위치를 기록한다.
+- **`motion.py`** — `spring`, `TextReveal`(단어 스태거), `NumberRoll`(자릿수 카운터), 전환 4종 `TRANSITIONS`(`slide_up`·`wipe_left`·`blur`·`iris`). EP.01은 `slide_up`·`wipe_left`만 쓴다.
+- **`visuals.py`** — `Poster`. 폭을 꽉 채운 창 안에서 사진만 움직이고(줌 또는 세로 이동), 장면 끝에는 슬라이드와 같은 온전한 구도로 멈춘다.
 - **`layout.py`** — `REEL`, `slide_layout(h)`. 포맷 차이는 전부 여기 있다.
-- **`scenes.py`** — `EditorialScene`(표지·카드 공용) → `CoverScene`, `ItemScene` / `CTAScene`. `render(t)`는 로컬 시각 t만의 순수 함수.
-- **`make_video.py`** — `Chrome`(워터마크 + 진행 바), `Timeline`(전환), 멀티프로세스 렌더(fork라 Linux/macOS 전용).
-- **`slides.py`** — 같은 장면을 정착 상태로 렌더하고 대비 4.5:1·안전영역을 검사한다(실패하면 exit 1).
+- **`scenes.py`** — `EditorialScene`(표지·카드 공용) → `CoverScene`, `ItemScene` / `CTAScene`. 포스터가 있으면 사진 지면, 없으면 활자 지면. 지면색(긴급 오렌지 / 1위 라임 / 나머지 종이색)과 제목 크기는 데이터에서 자동으로 정해진다. `render(t)`는 로컬 시각 t만의 순수 함수.
+- **`make_video.py`** — `Chrome`(워터마크 + 쪽번호), `Timeline`(전환), 멀티프로세스 렌더(fork라 Linux/macOS 전용).
+- **`slides.py`** — 같은 장면을 정착 상태로 렌더하고 대비 4.5:1·안전영역·글자 겹침을 검사한다(실패하면 exit 1).
 - **`timing.py`** — `analyze_bed`(BPM·비트·다운비트·드롭), `plan_timeline`(컷은 다운비트, 이벤트는 반 박 격자 `EVENT_BEATS`).
 - **`audio2.py`** — 베드를 자르고 SFX를 샘플 단위로 얹는다. **`audio.py`** — 대체 베드 합성 + SFX 생성기.
 - **`verify_sync.py`** — 그리드 대조와 mp4 실측 onset을 ±`tolerance_ms`로 검사 → `out/<ep>/timing_report.json`.
@@ -59,13 +59,14 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440  # 3:4 변형(같�
 - `auto_detect: true`면 `drop_item_rank` 카드의 컷이 베드 드롭에 오도록 시작점을 정한다. 검출이 틀린 베드는 `false`로 두고 `bpm`·`bed_start_beat`를 직접 지정한다.
 - 30fps에서 한 프레임은 33.3ms다. 100 BPM은 반 박이 정확히 9프레임이라 영상 오차가 0이지만, 다른 BPM에서는 영상 쪽에 최대 ±16.7ms 양자화가 남는다(오디오는 샘플 단위).
 - **한 화면의 정보는 네 가지까지**: 소개 1줄 · 제목 · 상금 · 마감. 더 넣고 싶은 내용은 캡션에 쓴다.
+- **회차 전용 좌표·색을 코드에 넣지 않는다.** 회차마다 바뀌는 것은 `data.json`과 `posters/`뿐이다. 레이아웃을 고쳤으면 긴 제목·한 줄 제목·세로/가로 포스터·포스터 없음에서도 `--slides` 검사가 통과하는지 본다.
 - 좌우 72px. 릴스 본문은 x≤960·y≤1720(IG UI), 슬라이드는 상단 60·하단 100px을 비운다.
 - 폰트는 Pretendard만. `*.mp4`, `*.wav`, `out/`, `frames/`는 커밋 금지.
 - 비밀값·토큰·개인정보를 코드·문서·커밋에 넣지 않는다. 게시·로그인 기능도 넣지 않는다.
 
 ## 5. 남은 과제
 
-- EP.01 공식 포스터 확보: `episodes/ep01/posters/README.md`의 TODO 표. 파일만 넣으면 카드가 바뀐다.
+- EP.01 포스터 2곳(04 Hackster, 01 Kaggle) 미확보: 사유는 `episodes/ep01/posters/README.md` 표. 파일만 넣으면 카드가 바뀐다.
 - 실제 AI 베드(`audio/gen_bgm.wav`)로 재빌드해 검출 결과 확인(지금 커밋된 `timing.json`은 합성 베드 기준).
 
 ## 6. 작업 규칙
