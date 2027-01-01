@@ -8,7 +8,7 @@ TAGS = "#공모전 #공모전정보 #대외활동 #공모전추천"
 def draft(ep):
     cv = ep.cover
     out = [f"🎬 {' '.join([*cv['headline'], cv['punch']])}", f"{ep.kicker} · {cv['foot']} {cv['total']}"
-           if not cv["foot"].startswith("+") else f"{ep.kicker} · 총상금 {cv['total']} {cv['foot'].split(',')[0]}", ""]
+           if not cv["foot"].startswith("+") else f"{ep.kicker} · 총상금 {cv['total']} {cv['foot'].rsplit(',', 1)[0]}", ""]
     for it in ep.items:
         out += [f"{int(it.rank)}{'위' if it.ranked else '.'} {' '.join(it.title)}", f"· {it.sub}",
                 f"· {'혜택' if it.prize_kind == 'text' else '상금'} {fmt_prize(it.prize_kind, it.prize_value)}",
