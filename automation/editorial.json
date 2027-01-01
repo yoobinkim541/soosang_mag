@@ -17,7 +17,7 @@
       "sub": "현금 2,200만 원 포함 총 5,024만 원 상당, 만 14세 이상",
       "deadline_label": "출품 마감",
       "prize": {"kind": "krw", "value": 2200},
-      "dm_note": "무료 · 만 14세 이상 개인·팀 · AI 단편·숏드라마 / 브랜드 필름·숏폼 4개 부문 · 대상 현금 1,000만 원"
+      "dm_note": "만 14세 이상 대한민국 국민 개인·팀 · AI 단편·숏드라마 / 브랜드 필름·숏폼 4개 부문 · 대상 현금 1,000만 원(총 5,024만 원 상당)"
     },
     "AIMMOVIE": {
       "aliases": ["제1회 AIMMOVIE AI Film Awards (에임무비 AI 영화 공모전)"],
@@ -27,7 +27,7 @@
       "sub": "AI로 만든 5~30분 영화, 관객투표 70%로 15편 시상",
       "deadline_label": "출품 마감",
       "prize": {"kind": "krw", "value": 730},
-      "dm_note": "무료 · 만 18세 이상 · 5~30분 AI 영화 · 총 1,000만 원 규모(현금 730만 + 탭나우 크레딧 20만≒280만 원) · 기존 작품 재출품 가능"
+      "dm_note": "무료 · 만 18세 이상 · 5~30분 AI 영화 · 총 1,000만 원 규모(현금 730만 + TapNow 크레딧 20만, 약 280만 원 상당) · 기존 작품 재출품 가능"
     },
     "cheer-with-miora": {
       "aliases": ["Cheer with Miora — Year End AI Video Contest"],
