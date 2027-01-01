@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""data.json 하나 -> 릴스 mp4 + 피드 캐러셀 PNG + 캡션 초안.
+"""data.json 하나 -> 릴스 mp4 + 피드 캐러셀 PNG + 캡션·DM 초안.
 
   python3 engine/build.py ep01                       # 전체(릴스 + 슬라이드 + 표지/미리보기 + 싱크 검증)
   python3 engine/build.py 2027-01-02                 # 매일 회차(폴더 이름 = 게시일)
@@ -57,8 +57,8 @@ def main():
     if a.stills:
         render_stills(ep, plan, a.stills)
         return 0
-    from caption import write_caption
-    write_caption(ep)
+    from caption import write_texts
+    write_texts(ep)
     if a.slides or both:
         from slides import render_slides
         render_slides(ep, plan, size)

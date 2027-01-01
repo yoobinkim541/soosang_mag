@@ -44,7 +44,7 @@ python3 engine/check_template.py                              # 템플릿 점검
 ## 3. 아키텍처
 
 - **`episode.py`** — `load_episode(path) -> Episode`. 필드·글자 폭·순위 중복·지난 마감·포스터를 검사하고 한국어 오류로 멈춘다. D-day, 긴급 여부(`urgent_threshold_days` 이하), 마감 문구(`1.11 (월) 16:59 보드 신청 마감`)는 `deadline.at`에서 계산한다. 포스터는 `posters/<순위>*.jpg`를 자동으로 찾는다. `{base_date}`·`{count}`는 게시일·항목 수로 치환. 총상금은 `total_prize`가 더한다. 오디오·CTA 기본값 `AUDIO`·`CTA`도 여기 있고 `data.json`에는 바꿀 것만 적는다.
-- **`caption.py`** — `caption.txt` 초안(이미 있으면 건드리지 않음).
+- **`caption.py`** — `caption.txt`·`dm_template.txt` 초안(이미 있으면 건드리지 않음).
 - **`core.py`** — 팔레트, `font`, 이징, `text_sprite`/`paste`, 초안 배경 `Backgrounds`(바꾸지 않는다). `AUDIT`에 목록을 넣으면 `paste`가 글자별 대비·위치를 기록한다.
 - **`motion.py`** — `spring`, `TextReveal`(단어 스태거), `NumberRoll`(자릿수 카운터), 전환 4종 `TRANSITIONS`(`slide_up`·`wipe_left`·`blur`·`iris`). EP.01은 `slide_up`·`wipe_left`만 쓴다.
 - **`visuals.py`** — `Poster`. 폭을 꽉 채운 창 안에서 사진만 움직이고(가로는 줌, 세로는 윗부분→전체로 빠지며 양옆은 가장자리 색), 장면 끝에는 슬라이드와 같은 온전한 구도로 멈춘다.
