@@ -1,0 +1,88 @@
+{
+  "_note": "카드에 그릴 제목·소개·마감 라벨·DM 요약을 직접 다듬어 둔 값. 키는 공모전 이름(정규화 일치·부분 일치)이고 urls/aliases로도 찾는다. 여기에 없는 공모전은 select_daily.py가 이름·분야에서 자동으로 만든다. title 각 줄은 ExtraBold 56px에서 888px 안이어야 한다. dm_name은 DM 문구에 쓸 공식 이름(없으면 name 그대로).",
+  "items": {
+    "picsart-seedance-26-my-best-creation": {
+      "aliases": ["Picsart × Seedance 2.6: My Best Creation AI 영상 챌린지"],
+      "urls": ["https://picsart.com/challenges/picsart-x-seedance-26-my-best-creation-6b292c3ffc49c0cd042b5f66/"],
+      "title": ["Picsart × Seedance 2.6", "AI 영상 챌린지"],
+      "sub": "Seedance 2.6로 만든 15초~4분 영상, 5명에 $5,000씩",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "usd", "value": 25000},
+      "dm_note": "무료 · 만 18세 이상 개인 · Seedance 2.6 생성 필수 · 15초~4분·1080p · 5명 각 $5,000"
+    },
+    "뉴테이크-ai-영상-공모전": {
+      "aliases": ["뉴테이크 AI 영상 공모전 — NEW TAKE ON AI"],
+      "urls": ["https://aikive.com/event/801d4e8cf26949ddba0ed968517f1e05", "https://linkareer.com/activity/367347"],
+      "title": ["뉴테이크 AI 영상 공모전", "NEW TAKE ON AI"],
+      "sub": "현금 2,200만 원 포함 총 5,024만 원 상당, 만 14세 이상",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "krw", "value": 2200},
+      "dm_note": "무료 · 만 14세 이상 개인·팀 · AI 단편·숏드라마 / 브랜드 필름·숏폼 4개 부문 · 대상 현금 1,000만 원"
+    },
+    "AIMMOVIE": {
+      "aliases": ["제1회 AIMMOVIE AI Film Awards (에임무비 AI 영화 공모전)"],
+      "urls": ["https://awards.aimmovie.com/", "https://awards.aimmovie.com/guide"],
+      "title": ["제1회 AIMMOVIE", "AI Film Awards"],
+      "dm_name": "제1회 AIMMOVIE AI Film Awards (에임무비 AI 영화 공모전)",
+      "sub": "AI로 만든 5~30분 영화, 관객투표 70%로 15편 시상",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "krw", "value": 730},
+      "dm_note": "무료 · 만 18세 이상 · 5~30분 AI 영화 · 총 1,000만 원 규모(현금 730만 + 탭나우 크레딧 20만≒280만 원) · 기존 작품 재출품 가능"
+    },
+    "cheer-with-miora": {
+      "aliases": ["Cheer with Miora — Year End AI Video Contest"],
+      "urls": ["https://miora.design/arena/activity/7"],
+      "title": ["Cheer with Miora", "연말 AI 영상 공모전"],
+      "dm_name": "Cheer with Miora — Year End AI Video Contest (연말 AI 영상 공모전)",
+      "sub": "Miora로 만든 60초+ 단편, 드라마 트랙 대상 $2,500",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "usd", "value": 10000},
+      "dm_note": "무료 · 만 18세 이상 개인 · Miora 제작 필수 · 드라마(16:9·60초+) / 소셜(9:16·90초 이하) 두 트랙"
+    },
+    "ai-action-alibaba-cloud": {
+      "aliases": ["AI Action — Alibaba Cloud AI Film Competition"],
+      "urls": ["https://app.tapnow.ai/event/87"],
+      "title": ["AI Action", "Alibaba Cloud AI 영화제"],
+      "sub": "HappyWan으로 만드는 단편·중장편, 약 1.8억 원 규모",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "krw", "value": 18000},
+      "dm_note": "무료 · 전 세계 · 총 CNY 1,200,000(약 1.8억 원) · HappyWan 75%(단편)/55%(중장편) 이상 · 단편 3~15분·중장편 15분+"
+    },
+    "genrank-개발-영상-공모전": {
+      "aliases": ["GenRank.com 개발·영상 공모전 2027"],
+      "urls": ["https://www.genrank.com/ko-kr/contest", "https://linkareer.com/activity/372069"],
+      "title": ["GenRank.com", "개발·영상 공모전"],
+      "sub": "AI 추천 지수 서비스로 앱·영상 만들기, 총상금 1,000만 원",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "krw", "value": 1000},
+      "dm_note": "만 14세 이상 국내 거주자 · 개인 또는 2~4인 팀 · 개발 트랙(GenRank.com API 활용 앱·게임·봇) / 영상 트랙(GenRank.com이 나오는 영상) · 트랙별 500만 원"
+    },
+    "picsart-made-with-firegoat-10": {
+      "aliases": ["Picsart Made With Firegoat 1.0 AI 영상 챌린지"],
+      "urls": ["https://picsart.com/challenges/made-with-firegoat-10-6b2a8a15fc49c0cd045e480f/"],
+      "title": ["Picsart × Firegoat 1.0", "AI 영상 챌린지"],
+      "sub": "Firegoat 1.0으로 만든 10초+ 영상, 5명에 $5,000씩",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "usd", "value": 25000},
+      "dm_note": "무료 · 만 18세 이상 개인 · Firegoat 1.0 생성 필수 · 10초 이상 · 5명 각 $5,000"
+    },
+    "cascade-greenlight": {
+      "aliases": ["Cascade Greenlight — AI Film Competition"],
+      "urls": ["https://cascadestudio.ai/competition"],
+      "title": ["Cascade Greenlight", "AI Film Competition"],
+      "sub": "Cascade로 만든 1~5분 티저·파일럿, 현금 $65,000",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "usd", "value": 65000},
+      "dm_note": "무료 · 만 18세 이상 · 1~5분 티저·파일럿 · 총 $100,000(현금 $65,000+크레딧) · 모든 샷 Cascade 생성 필수"
+    },
+    "대성-ai-영상-광고-공모전": {
+      "aliases": ["제1회 대성 AI 영상 광고 공모전"],
+      "urls": ["https://aimk.ai/contest/4"],
+      "title": ["대성 AI 영상 광고", "공모전"],
+      "sub": "AI 80% 이상 광고 영상, 대상 1,000만 원",
+      "deadline_label": "출품 마감",
+      "prize": {"kind": "krw", "value": 2000},
+      "dm_note": "무료 · 만 14세 이상 · 16:9 30초+ 또는 9:16 10~60초 · 생성형 AI 80% 이상 필수"
+    }
+  }
+}

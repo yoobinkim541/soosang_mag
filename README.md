@@ -33,6 +33,14 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440
 그날 올라온 공모전을 1~5개 소개한다. **폴더 이름이 게시일**이고, `data.json`에는 공모전만 적는다.
 
 ```bash
+./automation/run_daily.sh 2027-01-02        # 선별 → 포스터 → 빌드 → 산출물 점검 (한 줄)
+```
+
+`automation/`의 일간 파이프라인이 수집 저장소(`NL-Hackerton/Hackertons`)와 노션 트래커 요약에서 후보를 골라 `data.json`·`dm_template.txt`·`selection_report.json`을 만들고, 공식 페이지의 대표 이미지를 `posters/`에 받은 뒤 빌드까지 돌린다. 요일별 편성(월수금 TOP 5 · 화목 딥다이브 · 토 테마 · 일 주간 마감)과 제외·중복 규칙은 [automation/README.md](automation/README.md) 참고.
+
+손으로 만들 때는:
+
+```bash
 mkdir -p episodes/2027-01-02/posters && cp docs/sample_daily.json episodes/2027-01-02/data.json
 python3 engine/build.py 2027-01-02
 ```
@@ -41,7 +49,7 @@ python3 engine/build.py 2027-01-02
 - 상금이 없으면 `"prize": {"kind": "text", "value": "인턴십 기회"}`. 마감 시각을 모르면 `"at": "2027-01-20"`처럼 날짜만 적는다.
 - 자동: 표지("오늘 올라온 공모전 3"과 날짜), D-day, 총상금, 캡션 초안 `caption.txt`. 이미 있는 `caption.txt`는 덮어쓰지 않는다.
 - 전에 소개한 공모전(제목 또는 `url`이 같음)이면 경고한다.
-- 날짜 폴더의 PNG와 타이밍 파일은 커밋하지 않는다. `data.json`, `posters/`, `caption.txt`만 남긴다.
+- 날짜 폴더의 PNG와 타이밍 파일은 커밋하지 않는다. `data.json`, `posters/`, `caption.txt`, `dm_template.txt`, `selection_report.json`만 남긴다.
 
 순위를 매기는 특집(TOP 5)은 아래처럼 만든다.
 
