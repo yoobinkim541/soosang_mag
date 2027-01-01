@@ -23,42 +23,30 @@ def watermark(color, mark, logo_px, fs):
     img = Image.new("RGBA", (w + txt.padx, txt.height), (0, 0, 0, 0))
     img.alpha_composite(txt.img, (logo_px + gap - txt.padx, 0))
     img.alpha_composite(logo, (0, int(txt.baseline - fs * 0.36 - logo_px / 2)))
-    return Sprite(img, txt.baseline, w)
+    return Sprite(img, txt.baseline, w, label=("SOOSANG.MAG", color))
 
 
 class Chrome:
-    RULE = {"dark": (52, 55, 62), "light": (198, 195, 186)}
-    TRACK = {"dark": (44, 46, 53), "light": (219, 216, 208)}
-    FILL = {"dark": LIME, "light": BG}
+    """전 장면 공통: 상단 중앙 워터마크 + 가는 진행 바"""
+    TRACK = {"dark": (62, 65, 73), "light": (212, 209, 201)}
+    FILL = {"dark": OFF, "light": BG}
 
-    def __init__(self, ep, lay):
-        self.L = L = lay.chrome
-        self.left = {k: text_sprite(ep.brand, "ExtraBold", L.fs, col, tracking=5)
-                     for k, col in (("dark", OFF), ("light", BG))}
-        self.right = {k: text_sprite(ep.ep_label, "SemiBold", L.fs_r, col, tracking=2.5)
-                      for k, col in (("dark", (140, 144, 152)), ("light", (110, 110, 106)))}
-
-        self.mark = {k: watermark(col, m, L.logo, L.wm_fs) for k, col, m in (("dark", OFF, LIME), ("light", BG, BG))}
+    def __init__(self, lay):
+        self.lay = lay
+        self.mark = {k: watermark(col, m, 30, 26) for k, col, m in (("dark", OFF, LIME), ("light", BG, BG))}
 
     def draw(self, c, theme, idx, frac, n, wm_scale=1.0):
-        """idx번째 칸을 frac(0~1)만큼 채운 n분할 진행 바 + 헤더."""
-        L = self.L
+        """idx번째 칸을 frac(0~1)만큼 채운 n분할 진행 바"""
         d = ImageDraw.Draw(c)
-        d.rounded_rectangle((M, L.sq, M + 16, L.sq + 16), radius=3, fill=self.FILL[theme])
-        paste(c, self.left[theme], M + 28, L.base)
-        paste(c, self.right[theme], RIGHT, L.base, anchor="r")
-        paste(c, self.mark[theme], (M + RIGHT) / 2, L.wm, anchor="c", scale=wm_scale)
-        d.rectangle((M, L.rule, RIGHT, L.rule + 1), fill=self.RULE[theme])
-        gap, ph = 10, 8
+        paste(c, self.mark[theme], (M + RIGHT) / 2, self.lay.wm, anchor="c", scale=wm_scale)
+        gap, y = 8, self.lay.bar
         sw = (RIGHT - M - gap * (n - 1)) / n
         for i in range(n):
-            sx0 = int(round(M + i * (sw + gap)))
-            sx1 = int(round(sx0 + sw))
-            d.rounded_rectangle((sx0, L.bar, sx1, L.bar + ph), radius=4, fill=self.TRACK[theme])
+            x0 = int(round(M + i * (sw + gap)))
+            d.rectangle((x0, y, int(round(x0 + sw)), y + 3), fill=self.TRACK[theme])
             f = 1.0 if i < idx else clamp(frac) if i == idx else 0.0
-            if f > 0.002:
-                d.rounded_rectangle((sx0, L.bar, min(sx1, int(round(sx0 + max(sw * f, 8)))), L.bar + ph),
-                                    radius=4, fill=self.FILL[theme])
+            if f > 0:
+                d.rectangle((x0, y, int(round(x0 + sw * f)), y + 3), fill=self.FILL[theme])
 
 
 class Timeline:
@@ -66,7 +54,7 @@ class Timeline:
         self.scenes = build_scenes(ep, plan["scenes"], Backgrounds(), REEL)
         self.starts = [p["start_s"] for p in plan["scenes"]]
         self.total_frames = plan["total_frames"]
-        self.chrome = Chrome(ep, REEL)
+        self.chrome = Chrome(REEL)
         self.trans = [TRANSITIONS[name][0] for name, _ in ep.transitions]
         self.trans_dur = [dur for _, dur in ep.transitions]
         self.final_cache = {}

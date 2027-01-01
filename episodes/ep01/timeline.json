@@ -21,11 +21,9 @@
    "dur_s": 2.4,
    "beats": 4,
    "events": {
-    "counter_start": 0.0,
-    "plus_in": 0.6,
-    "sub_in": 0.9,
+    "counter_start": 0.3,
     "counter_end": 1.2,
-    "chip_pop": 1.5
+    "foot_in": 1.2
    }
   },
   {
@@ -34,16 +32,11 @@
    "dur_s": 4.8,
    "beats": 8,
    "events": {
-    "pill_in": 0.3,
+    "sub_in": 0.3,
     "title_in": 0.6,
     "counter_start": 0.9,
-    "band_in": 1.2,
     "counter_end": 1.8,
-    "dday_pop": 2.1,
-    "point_in": [
-     2.4,
-     2.7
-    ]
+    "dday_pop": 2.4
    }
   },
   {
@@ -52,16 +45,11 @@
    "dur_s": 4.8,
    "beats": 8,
    "events": {
-    "pill_in": 0.3,
+    "sub_in": 0.3,
     "title_in": 0.6,
     "counter_start": 0.9,
-    "band_in": 1.2,
     "counter_end": 1.8,
-    "dday_pop": 2.1,
-    "point_in": [
-     2.4,
-     2.7
-    ]
+    "dday_pop": 2.4
    }
   },
   {
@@ -70,16 +58,11 @@
    "dur_s": 4.8,
    "beats": 8,
    "events": {
-    "pill_in": 0.3,
+    "sub_in": 0.3,
     "title_in": 0.6,
     "counter_start": 0.9,
-    "band_in": 1.2,
     "counter_end": 1.8,
-    "dday_pop": 2.1,
-    "point_in": [
-     2.4,
-     2.7
-    ]
+    "dday_pop": 2.4
    }
   },
   {
@@ -88,16 +71,11 @@
    "dur_s": 4.8,
    "beats": 8,
    "events": {
-    "pill_in": 0.3,
+    "sub_in": 0.3,
     "title_in": 0.6,
     "counter_start": 0.9,
-    "band_in": 1.2,
     "counter_end": 1.8,
-    "dday_pop": 2.1,
-    "point_in": [
-     2.4,
-     2.7
-    ]
+    "dday_pop": 2.4
    }
   },
   {
@@ -106,16 +84,11 @@
    "dur_s": 4.8,
    "beats": 8,
    "events": {
-    "pill_in": 0.3,
+    "sub_in": 0.3,
     "title_in": 0.6,
     "counter_start": 0.9,
-    "band_in": 1.2,
     "counter_end": 1.8,
-    "dday_pop": 2.1,
-    "point_in": [
-     2.4,
-     2.7
-    ]
+    "dday_pop": 2.4
    }
   },
   {
@@ -124,16 +97,12 @@
    "dur_s": 4.8,
    "beats": 8,
    "events": {
-    "kicker_in": 0.3,
+    "l1_in": 0.3,
     "sticker_pop": 0.6,
     "l2_in": 0.9,
     "dm_in": [
      1.2,
      1.5
-    ],
-    "note_in": [
-     1.8,
-     2.1
     ],
     "foot_in": 2.4
    }

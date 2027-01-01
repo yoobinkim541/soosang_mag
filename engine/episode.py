@@ -6,12 +6,14 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from PIL import Image
+
 from core import ROOT, font
 from motion import TRANSITIONS
 
 KST = ZoneInfo("Asia/Seoul")
 WEEKDAYS = "월화수목금토일"
-CW = 936                                   # 콘텐츠 폭(좌우 72px)
+TEXT_W = 850                               # 세로 바 옆 본문 최대 폭(릴스 기준)
 
 
 class EpisodeError(Exception):
@@ -21,34 +23,27 @@ class EpisodeError(Exception):
 @dataclass
 class Item:
     rank: str
-    tag: str
-    host: list
     title: list
+    sub: str                    # 한 줄 소개
     prize_kind: str
     prize_value: int
-    prize_size: int
-    prize_note: str
-    dl_label: str
-    dl_date: str
-    point: list
+    deadline: str               # "1.11 (월) 16:59 보드 신청 마감"
     days_left: int
     dday: str
     urgent: bool
-    raw: dict
+    look: dict                  # 포스터 path(없으면 None)·tone
 
 
 @dataclass
 class Episode:
     id: str
     dir: Path
-    ep_label: str
-    brand: str
+    label: str
     kicker: str
     cover: dict
     items: list
     cta: dict
-    transitions: list          # 장면별 (이름, 길이). 첫 장면 값은 쓰이지 않는다
-    dday_note: str
+    transitions: list           # 장면별 (이름, 길이). 첫 장면 값은 쓰이지 않는다
     slide_size: tuple
     raw: dict
     warnings: list
@@ -116,34 +111,43 @@ def _transition(d, where):
     return name, tr.get("dur_s", TRANSITIONS[name][1])
 
 
-def _item(r, where, published, threshold):
+def _look(d, where, base, warnings):
+    """포스터 관련 필드. 파일이 없거나 너무 작으면 경고하고 path=None(3D 숫자로 대체)."""
+    tone = d.get("duotone", "none")
+    if tone not in ("none", "lime", "off"):
+        raise EpisodeError(f"{where}.duotone은 none / lime / off 중 하나여야 합니다: {tone!r}")
+    path = base / d["poster"] if d.get("poster") else None
+    if path and not path.exists():
+        warnings.append(f"{where}: 포스터 {d['poster']} 없음 → 3D 순위 숫자로 대체")
+        path = None
+    elif path:
+        with Image.open(path) as im:
+            if max(im.size) < 1000:
+                warnings.append(f"{where}: 포스터가 작습니다({im.width}×{im.height}, 장변 1000px 이상 필요) → 3D 순위 숫자로 대체")
+                path = None
+    return {"path": path, "tone": tone}
+
+
+def _item(r, where, published, threshold, look):
     prize = _get(r, "prize", where, dict)
     dl = _get(r, "deadline", where, dict)
     kind = _get(prize, "kind", f"{where}.prize")
     if kind not in ("usd", "krw"):
         raise EpisodeError(f"{where}.prize.kind는 usd 또는 krw여야 합니다: {kind!r}")
     at = _kst(_get(dl, "at", f"{where}.deadline", str), f"{where}.deadline.at")
-    display = _get(dl, "display", f"{where}.deadline", str)
-    expect = f"{at:%Y.%m.%d} ({WEEKDAYS[at.weekday()]})" + (f" {at:%H:%M}" if dl.get("time_known", True) else "")
-    if display != expect:
-        raise EpisodeError(f"{where}.deadline: display {display!r}가 at({expect})과 다릅니다.")
     days = (at.date() - published.date()).days
     if at < published:
-        raise EpisodeError(f"{where}: 게시 시점에 이미 마감된 항목입니다({display}).")
+        raise EpisodeError(f"{where}: 게시 시점에 이미 마감된 항목입니다({dl['at']}).")
+    label = _get(dl, "label", f"{where}.deadline", str)
+    timed = dl.get("time_known", True)
     item = Item(
-        rank=_get(r, "rank", where, str), tag=_get(r, "tag", where, str),
-        host=_lines(r, "host", where, 2), title=_lines(r, "title", where, 2),
+        rank=_get(r, "rank", where, str), title=_lines(r, "title", where, 2), sub=_get(r, "sub", where, str),
         prize_kind=kind, prize_value=_get(prize, "value", f"{where}.prize", int),
-        prize_size=prize.get("size", 168), prize_note=_get(prize, "note", f"{where}.prize", str),
-        dl_label=_get(dl, "label", f"{where}.deadline", str), dl_date=display,
-        point=_lines(r, "point", where, 2),
-        days_left=days, dday="D-DAY" if days == 0 else f"D-{days}", urgent=days <= threshold, raw=r)
-    for text, weight, size, maxw in (
-            [(s, "Medium", 24, 520) for s in item.host]
-            + [(s, "ExtraBold", 56, CW) for s in item.title]
-            + [(s, "Regular", 30, CW) for s in item.point]
-            + [(item.prize_note, "Medium", 26, CW), (item.dl_label, "SemiBold", 18, 560),
-               (fmt_prize(kind, item.prize_value), "Black", item.prize_size, CW)]):
+        deadline=f"{at.month}.{at.day} ({WEEKDAYS[at.weekday()]}) " + (f"{at:%H:%M} {label}" if timed else f"{label} · 시각 미표기"),
+        days_left=days, dday="D-DAY" if days == 0 else f"D-{days}", urgent=days <= threshold, look=look)
+    for text, weight, size, maxw in [(s, "ExtraBold", 56, TEXT_W) for s in item.title] + [
+            (f"NO.{item.rank} — {item.sub}", "Medium", 24, TEXT_W), (item.deadline, "Medium", 24, TEXT_W - 190),
+            (fmt_prize(kind, item.prize_value), "Black", 40, TEXT_W)]:
         _check_width(text, weight, size, maxw, where)
     return item
 
@@ -161,32 +165,32 @@ def load_episode(path):
     ritems = _get(raw, "items", "data", list)
     if not 1 <= len(ritems) <= 5:
         raise EpisodeError(f"items는 1~5개여야 합니다: {len(ritems)}개")
-    items = [_item(r, f"items[{i}]", published, threshold) for i, r in enumerate(ritems)]
+    warnings = []
+    items = [_item(r, f"items[{i}]", published, threshold, _look(r, f"items[{i}]", path.parent, warnings))
+             for i, r in enumerate(ritems)]
     ranks = [it.rank for it in items]
     if len(set(ranks)) != len(ranks):
         raise EpisodeError(f"순위가 중복됩니다: {ranks}")
 
-    warnings = []
     cover = dict(_get(raw, "cover", "data", dict))
     _lines(cover, "headline", "cover", 2)
-    soonest = min(items, key=lambda it: it.days_left)
-    for key in ("punch", "total_label", "total_krw_line", "fx_note", "urgent_chip"):
+    for key in ("punch", "foot"):
         _get(cover, key, "cover", str)
-    cover["urgent_chip"] = cover["urgent_chip"].replace("{min_dday}", soonest.dday)
     usd = sum(it.prize_value for it in items if it.prize_kind == "usd")
     if _get(cover, "total_usd", "cover", int) != usd:
         warnings.append(f"cover.total_usd({cover['total_usd']:,})가 항목 USD 합계({usd:,})와 다릅니다.")
     for s in cover["headline"]:
-        _check_width(s, "ExtraBold", 40, CW, "cover.headline")
-    _check_width(cover["fx_note"], "SemiBold", 26, CW, "cover.fx_note")
-    cta = _get(raw, "cta", "data", dict)
-    if len(_lines(cta, "lines", "cta", 5)) != 5 or len(_lines(cta, "notes", "cta", 2)) != 2:
-        raise EpisodeError("cta.lines는 5줄, cta.notes는 2줄이어야 합니다.")
+        _check_width(s, "ExtraBold", 56, TEXT_W, "cover.headline")
+    _check_width(cover["foot"], "Medium", 24, TEXT_W, "cover.foot")
+    cover["look"] = _look(cover, "cover", path.parent, warnings)
+    cta = dict(_get(raw, "cta", "data", dict))
+    if len(_lines(cta, "lines", "cta", 5)) != 5:
+        raise EpisodeError("cta.lines는 5줄이어야 합니다.")
+    cta["foot"] = _get(cta, "foot", "cta", str).replace("{base_date}", f"{published:%Y.%m.%d}")
     return Episode(
         id=_get(raw, "id", "data", str), dir=path.parent,
-        ep_label=_get(raw, "ep_label", "data", str), brand=_get(raw, "brand", "data", str),
+        label=_get(raw, "ep_label", "data", str),
         kicker=_get(raw, "kicker", "data", str), cover=cover, items=items, cta=cta,
         transitions=[_transition(cover, "cover"), *(_transition(r, f"items[{i}]") for i, r in enumerate(ritems)),
                      _transition(cta, "cta")],
-        dday_note=f"D-day는 {published:%Y.%m.%d} 기준",
         slide_size=parse_size(raw.get("slides", {}).get("size", "1080x1350")), raw=raw, warnings=warnings)

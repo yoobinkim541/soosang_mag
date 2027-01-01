@@ -140,8 +140,8 @@ def wipe_left(prev, cur, e):
     return out
 
 
-def iris(prev, cur, e, center=(W // 2, 1090)):
-    """상금 카운터 위치에서 원형으로 열린다."""
+def iris(prev, cur, e, center=(W // 2, 640)):
+    """히어로 위치에서 원형으로 열린다."""
     out = ImageEnhance.Brightness(prev).enhance(1 - 0.52 * e)
     cx, cy = center
     r = e * (math.hypot(max(cx, W - cx), max(cy, H - cy)) + 20)

@@ -47,16 +47,14 @@ def make_sfx(plan, n):
     blip(ev["counter_end"], 1174.7, 0.22, 0.065, 0.052, 0.2)
     for s in cards:
         t0, ev = s["start_s"], s["events"]
-        blip(t0 + ev["pill_in"], 880.0, 0.18, 0.05, 0.048, -0.25)
+        blip(t0 + ev["sub_in"], 880.0, 0.18, 0.05, 0.048, -0.25)
         blip(t0 + ev["counter_start"], 1174.7, 0.18, 0.05, 0.044, 0.25)
         blip(t0 + ev["counter_end"], 1760.0, 0.22, 0.06, 0.044, 0.1)
         blip(t0 + ev["dday_pop"], 1318.5, 0.22, 0.06, 0.048, -0.1)
-        for t in ev["point_in"]:
-            blip(t0 + t, 1568.0, 0.20, 0.055, 0.030, 0.2)
     t0, ev = cta["start_s"], cta["events"]
     blip(t0 + ev["sticker_pop"], 1318.5, 0.25, 0.07, 0.068, 0.0)
     blip(t0 + ev["sticker_pop"], 1568.0, 0.30, 0.09, 0.046, -0.15)
-    blip(t0 + ev["note_in"][0], 2093.0, 0.35, 0.12, 0.028, 0.2)
+    blip(t0 + ev["foot_in"], 2093.0, 0.35, 0.12, 0.028, 0.2)
     return buf
 
 

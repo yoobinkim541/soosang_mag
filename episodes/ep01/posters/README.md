@@ -1,12 +1,12 @@
 # episodes/ep01/posters/ — 공모전 공식 포스터·공고 이미지 슬롯
 
-v2(트랙 2)에서 각 항목의 배경 비주얼로 쓸 공식 포스터/공고 이미지를 여기에 둡니다.
-파일이 없으면 렌더러는 브랜드 팔레트 절차적 배경으로 폴백합니다.
+v2(트랙 2)에서 각 항목의 3D 카드로 쓸 공식 포스터/공고 이미지를 여기에 둡니다.
+파일이 없으면 렌더러는 3D 순위 숫자로 대신합니다.
 
 ## 파일 규칙
-- 파일명: `<rank>_<slug>.jpg` (jpg q85, 장변 1600px 이하, 1MB 이하 권장, 최소 1000×1000)
-- 세로 9:16 크롭 기준점은 `data.json`의 각 item `poster_focus: [x, y]` (0~1, 기본 `[0.5, 0.42]`)
-- 출처가 확인된 **공식 공고 페이지/주최 측 배포 이미지**만 사용. 저작권이 불확실하면 쓰지 말고 절차적 폴백을 쓴다.
+- 파일명: `<rank>_<slug>.jpg` (jpg q85, 장변 1600px 이하, 1MB 이하 권장)
+- 자르지 않고 통째로 보여 주므로 세로·가로 비율은 자유. 장변이 1000px보다 작으면 쓰지 않는다.
+- 출처가 확인된 **공식 공고 페이지/주최 측 배포 이미지**만 사용. 저작권이 불확실하면 쓰지 말고 비워 둔다.
 
 ## EP.01 슬롯 (2027.01.01 기준 — 아직 이미지 없음)
 
@@ -17,7 +17,7 @@ v2(트랙 2)에서 각 항목의 배경 비주얼로 쓸 공식 포스터/공고
 | 03 | `03_kling-openart.jpg` | KlingAI × OpenArt — Global Original Animation Challenge | TODO | — | 공식 OG/배너 |
 | 02 | `02_tapnow-kling.jpg` | TapNow × Kling AI Film — Original Animation Contest | TODO | — | 공식 OG/배너 |
 | 01 | `01_google-quantum.jpg` | Google Quantum AI — Verifiable Quantum Circuit Compilation (Kaggle) | TODO | — | 대회 배너 |
-| (표지) | `cover.jpg` | (선택) 표지 배경 | TODO | — | 없으면 절차적 배경 |
+| (표지) | `cover.jpg` | (선택) 표지 배경 | TODO | — | 없으면 3D `TOP 5` |
 
 ## 사용 근거·삭제 요청
 - 사용 목적: 공모전 정보 매거진의 보도·소개 목적 인용(© 각 주최 측). 출처를 표기하고, 주최 측 요청 시 즉시 교체·삭제한다.

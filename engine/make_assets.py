@@ -39,7 +39,7 @@ def make_grid(ep, plan, mp4):
     canvas = Image.new("RGB", (GW, GH), (14, 15, 18))
     d = ImageDraw.Draw(canvas)
     d.rounded_rectangle((mx, 46, mx + 18, 64), radius=4, fill=LIME)
-    t1 = text_sprite(f"{ep.brand} — {ep.id.upper()}", "ExtraBold", 34, OFF, tracking=4)
+    t1 = text_sprite(f"SOOSANG.MAG  {ep.label}", "ExtraBold", 34, OFF, tracking=4)
     t2 = text_sprite(f"{W}×{H} · {FPS}fps · {plan['total_s']:.2f}s", "Medium", 26, (150, 154, 162), tracking=1.5)
     paste(canvas, t1, mx + 32, 74)
     paste(canvas, t2, GW - mx, 74, anchor="r")
