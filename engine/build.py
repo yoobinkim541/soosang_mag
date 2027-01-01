@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""data.json 하나 -> 릴스 mp4 + 피드 캐러셀 PNG.
+"""data.json 하나 -> 릴스 mp4 + 피드 캐러셀 PNG + 캡션 초안.
 
   python3 engine/build.py ep01                       # 전체(릴스 + 슬라이드 + 표지/미리보기 + 싱크 검증)
+  python3 engine/build.py 2027-01-02                 # 매일 회차(폴더 이름 = 게시일)
   python3 engine/build.py ep01 --stills 1.2 4.7      # 릴스 스틸만 -> frames/ep01/
   python3 engine/build.py ep01 --slides --slide-size 1080x1440
   python3 engine/build.py ep01 --guide               # 포스터 넣을 자리 확인용
@@ -56,6 +57,8 @@ def main():
     if a.stills:
         render_stills(ep, plan, a.stills)
         return 0
+    from caption import write_caption
+    write_caption(ep)
     if a.slides or both:
         from slides import render_slides
         render_slides(ep, plan, size)

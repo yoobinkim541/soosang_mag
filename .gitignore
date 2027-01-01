@@ -31,3 +31,9 @@ token*.json
 Thumbs.db
 .idea/
 .vscode/
+
+# ---- 매일 회차(episodes/YYYY-MM-DD): data.json·posters·caption.txt만 보관 ----
+episodes/20*/slides/
+episodes/20*/*.png
+episodes/20*/timing.json
+episodes/20*/timeline.json

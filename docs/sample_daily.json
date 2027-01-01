@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "title": ["샘플 데이터톤"],
+      "sub": "한 줄 소개, 실제 공모전 아님",
+      "prize": {"kind": "krw", "value": 1000},
+      "deadline": {"label": "접수 마감", "at": "2027-02-10"},
+      "url": "https://example.com/a"
+    },
+    {
+      "title": ["샘플 마케팅", "공모전"],
+      "sub": "상금이 없을 때의 예시",
+      "prize": {"kind": "text", "value": "인턴십 기회"},
+      "deadline": {"label": "접수 마감", "at": "2027-02-03T18:00:00+09:00"},
+      "url": "https://example.com/b"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ def make_grid(ep, plan, mp4):
     picks = [(sc[0], "COVER · 표지 훅")]
     items = list(zip(ep.items, sc[1:-1]))
     for it, s in items[:3] + items[3:][-1:]:          # 앞 3장 + 마지막(1위)
-        picks.append((s, f"NO.{it.rank} {' '.join(it.title)} · {it.dday}"))
+        picks.append((s, f"{f'NO.{it.rank} ' if it.ranked else ''}{' '.join(it.title)} · {it.dday}"))
     picks.append((sc[-1], f"CTA · 댓글 {ep.cta['lines'][1]}"))
     paths = []
     for i, (s, label) in enumerate(picks):

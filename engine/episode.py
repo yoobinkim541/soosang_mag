@@ -41,10 +41,12 @@ class Item:
     dday: str
     urgent: bool
     poster: Path                # 없으면 None, --guide면 빈 자리에 적을 이름(str)
+    ranked: bool                # False면 순위 없이 소개(매일 회차)
+    url: str                    # 공식 페이지(캡션용, 선택)
 
     @property
     def sub_line(self):
-        return f"{int(self.rank)}위  {self.sub}"
+        return f"{int(self.rank)}위  {self.sub}" if self.ranked else self.sub
 
 
 @dataclass
@@ -70,7 +72,9 @@ def fit_size(text, weight, size, maxw, minsize=40):
 
 
 def fmt_prize(kind, v):
-    """usd는 달러, krw는 만 원 단위 정수. 1억 원이 넘으면 '1억 5,000만 원'으로 끊는다."""
+    """usd는 달러, krw는 만 원 단위 정수, text는 상금 대신 쓸 문구. 1억 원이 넘으면 '1억 5,000만 원'으로 끊는다."""
+    if kind == "text":
+        return v
     if kind == "usd":
         return f"${v:,}"
     eok, man = divmod(v, 10000)
@@ -78,10 +82,14 @@ def fmt_prize(kind, v):
 
 
 def total_prize(items):
-    """표지의 (큰 숫자, 아래 한 줄). 달러가 있으면 달러를 크게, 원화는 아래 줄에 더한다."""
-    sums = {k: sum(it.prize_value for it in items if it.prize_kind == k) for k in ("usd", "krw")}
+    """표지의 (큰 숫자, 아래 한 줄). 달러가 있으면 달러를 크게, 원화는 아래 줄에 더한다.
+    상금이 걸린 곳이 하나도 없으면 가장 빠른 마감을 보여 준다."""
+    paid = [it for it in items if it.prize_kind != "text"]
+    if not paid:
+        return min(items, key=lambda it: it.days_left).dday, "가장 빠른 마감"
+    sums = {k: sum(it.prize_value for it in paid if it.prize_kind == k) for k in ("usd", "krw")}
     kinds = [k for k in sums if sums[k]]
-    where = f"{COUNTS[len(items)]} 곳 총상금"
+    where = f"{COUNTS[len(paid)]} 곳 총상금" if len(paid) > 1 else "총상금"
     if len(kinds) == 2:
         return fmt_prize("usd", sums["usd"]), f"+ {fmt_prize('krw', sums['krw'])}, {where}"
     return fmt_prize(kinds[0], sums[kinds[0]]), where
@@ -165,25 +173,44 @@ def _poster(d, name, where, base, warnings, guide, required=True):
     return slot if guide else None
 
 
-def _item(r, where, published, threshold, poster):
+def _already(path, items):
+    """다른 회차에서 이미 소개한 공모전이면 경고한다(제목 또는 url이 같은 것)."""
+    mine = {k: it for it in items for k in ("".join(it.title).replace(" ", "").lower(), it.url) if k}
+    out = []
+    for other in sorted(Path(ROOT, "episodes").glob("*/data.json")):
+        if other == path:
+            continue
+        for r in json.loads(other.read_text(encoding="utf-8")).get("items", []):
+            hit = mine.get("".join(r["title"]).replace(" ", "").lower()) or mine.get(r.get("url") or None)
+            if hit:
+                out.append(f"이미 소개한 공모전입니다: {' '.join(hit.title)} ({other.parent.name})")
+    return out
+
+
+def _item(r, i, where, published, threshold, poster):
     prize = _get(r, "prize", where, dict)
     dl = _get(r, "deadline", where, dict)
     kind = _get(prize, "kind", f"{where}.prize")
-    if kind not in ("usd", "krw"):
-        raise EpisodeError(f"{where}.prize.kind는 usd 또는 krw여야 합니다: {kind!r}")
-    if _get(prize, "value", f"{where}.prize", int) <= 0:
+    if kind not in ("usd", "krw", "text"):
+        raise EpisodeError(f"{where}.prize.kind는 usd, krw, text 중 하나여야 합니다: {kind!r}")
+    if kind == "text":
+        _get(prize, "value", f"{where}.prize", str)
+    elif _get(prize, "value", f"{where}.prize", int) <= 0:
         raise EpisodeError(f"{where}.prize.value는 1 이상이어야 합니다(원화는 만 원 단위).")
-    at = _kst(_get(dl, "at", f"{where}.deadline", str), f"{where}.deadline.at")
+    at, timed = _get(dl, "at", f"{where}.deadline", str), dl.get("time_known", True)
+    if len(at) == 10:                       # 날짜만 적으면 그날까지, 시각 미표기
+        at, timed = at + "T23:59:00+09:00", False
+    at = _kst(at, f"{where}.deadline.at")
     days = (at.date() - published.date()).days
     if at < published:
         raise EpisodeError(f"{where}: 게시 시점에 이미 마감된 항목입니다({dl['at']}).")
     label = _get(dl, "label", f"{where}.deadline", str)
-    timed = dl.get("time_known", True)
     item = Item(
-        rank=_get(r, "rank", where, str), title=_lines(r, "title", where, 2), sub=_get(r, "sub", where, str),
-        prize_kind=kind, prize_value=_get(prize, "value", f"{where}.prize", int),
+        rank=_get(r, "rank", where, str) if "rank" in r else f"{i + 1:02d}", title=_lines(r, "title", where, 2), sub=_get(r, "sub", where, str),
+        prize_kind=kind, prize_value=prize["value"],
         deadline=f"{at.month}.{at.day} ({WEEKDAYS[at.weekday()]}) " + (f"{at:%H:%M} {label}" if timed else f"{label} · 시각 미표기"),
-        days_left=days, dday="D-DAY" if days == 0 else f"D-{days}", urgent=days <= threshold, poster=poster)
+        days_left=days, dday="D-DAY" if days == 0 else f"D-{days}", urgent=days <= threshold, poster=poster,
+        ranked="rank" in r, url=r.get("url", ""))
     for text, weight, size, maxw in [(s, "ExtraBold", 56, TEXT_W) for s in item.title] + [
             (item.sub_line, "SemiBold", 24, TEXT_W), (item.deadline, "SemiBold", 24, TEXT_W - 190),
             (fmt_prize(kind, item.prize_value), "ExtraBold", 40, TEXT_W)]:
@@ -199,18 +226,28 @@ def load_episode(path, guide=False):
         raise EpisodeError(f"파일이 없습니다: {path}") from None
     except json.JSONDecodeError as e:
         raise EpisodeError(f"JSON 문법 오류 {path}:{e.lineno} — {e.msg}") from None
+    # 폴더 이름이 날짜(episodes/2027-01-02)면 매일 회차: items만 적어도 나머지를 채운다
+    if re.fullmatch(r"\d{4}-\d\d-\d\d", path.parent.name):
+        day = _kst(f"{path.parent.name}T09:00:00+09:00", "폴더 이름")
+        n = len(raw.get("items", []))
+        raw = {"id": path.parent.name, "ep_label": f"{day:%Y.%m.%d}", "published_at": day.isoformat(),
+               "kicker": f"{day.month}월 {day.day}일 {WEEKDAYS[day.weekday()]}요일",
+               "cover": {"headline": ["오늘", "올라온"], "punch": f"공모전 {n}" if n > 1 else "공모전"}, **raw}
     published = _kst(_get(raw, "published_at", "data", str), "published_at")
     threshold = raw.get("urgent_threshold_days", 3)
     ritems = _get(raw, "items", "data", list)
     if not 1 <= len(ritems) <= 5:
         raise EpisodeError(f"items는 1~5개여야 합니다: {len(ritems)}개")
     warnings = []
-    items = [_item(r, f"items[{i}]", published, threshold, _poster(r, str(r.get("rank")), f"items[{i}]", path.parent, warnings, guide))
+    items = [_item(r, i, f"items[{i}]", published, threshold, _poster(r, str(r.get("rank", f"{i + 1:02d}")), f"items[{i}]", path.parent, warnings, guide))
              for i, r in enumerate(ritems)]
     ranks = [it.rank for it in items]
     if len(set(ranks)) != len(ranks):
         raise EpisodeError(f"순위가 중복됩니다: {ranks}")
 
+    if len({it.ranked for it in items}) > 1:
+        raise EpisodeError("rank는 모든 항목에 적거나 모두 빼야 합니다.")
+    warnings += _already(path, items)
     cover = dict(_get(raw, "cover", "data", dict))
     _lines(cover, "headline", "cover", 2)
     _get(cover, "punch", "cover", str)

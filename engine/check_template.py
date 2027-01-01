@@ -24,10 +24,15 @@ CASES = {
                    ("usd", 60000, 15, "wide"), ("usd", 150000, 20, "small")], None),
     "원화만 3개": ([("krw", 300, 2, None), ("krw", 5000, 12, "wide"), ("krw", 15000, 28, "tall")], "square"),
     "1개": ([("usd", 500, 1, "square")], None),
+    "매일 3개": ([("text", "인턴십 기회와 수료증", 5, None), ("krw", 600, 2, "tall"), ("usd", 500, 20, None)], None),
+    "매일 1개, 상금 없음": ([("text", "상장", 9, "wide")], None),
 }
 
 
-def make(folder, rows, cover):
+def make(folder, rows, cover, daily):
+    if daily:                               # 날짜 폴더 + items만 적은 data.json
+        folder = folder / "2027-01-01"
+        folder.mkdir()
     for name, size in POSTERS.items():
         Image.new("RGB", size, (90, 120, 200)).save(folder / f"{name}.jpg")
     n = len(rows)
@@ -37,6 +42,8 @@ def make(folder, rows, cover):
                        "prize": {"kind": kind, "value": value}, "poster": poster and f"{poster}.jpg",
                        "deadline": {"label": "참가 신청 마감", "at": f"2027-01-{day:02d}T23:59:00+09:00"}}
                       for i, (kind, value, day, poster) in enumerate(rows)]}
+    if daily:
+        data = {"items": [{k: v for k, v in it.items() if k != "rank"} for it in data["items"]]}
     path = folder / "data.json"
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return load_episode(path)
@@ -46,7 +53,7 @@ def main():
     bad = []
     for case, (rows, cover) in CASES.items():
         with tempfile.TemporaryDirectory() as tmp:
-            ep = make(Path(tmp), rows, cover)
+            ep = make(Path(tmp), rows, cover, case.startswith("매일"))
             # 정착 상태만 보므로 이벤트 시각은 0으로 둔다
             plan = [{"dur_s": 5, "beats": 8, "events": {k: [0] * len(v) if isinstance(v, list) else 0 for k, v in EVENT_BEATS[kind].items()}}
                     for kind in ["cover"] + ["item"] * len(rows) + ["cta"]]

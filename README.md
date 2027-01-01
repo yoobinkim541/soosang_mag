@@ -28,6 +28,23 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440
 
 ![가로 포스터 / 세로 포스터 / 포스터 없음 / 넣을 자리 안내](docs/poster_states.png)
 
+## 매일 올리기
+
+그날 올라온 공모전을 1~5개 소개한다. **폴더 이름이 게시일**이고, `data.json`에는 공모전만 적는다.
+
+```bash
+mkdir -p episodes/2027-01-02/posters && cp docs/sample_daily.json episodes/2027-01-02/data.json
+python3 engine/build.py 2027-01-02
+```
+
+- 적는 것: `title`, `sub`, `prize`, `deadline`, `url`(선택, 캡션에 들어감). 포스터는 적은 순서대로 `posters/01.jpg`, `02.jpg`.
+- 상금이 없으면 `"prize": {"kind": "text", "value": "인턴십 기회"}`. 마감 시각을 모르면 `"at": "2027-01-20"`처럼 날짜만 적는다.
+- 자동: 표지("오늘 올라온 공모전 3"과 날짜), D-day, 총상금, 캡션 초안 `caption.txt`. 이미 있는 `caption.txt`는 덮어쓰지 않는다.
+- 전에 소개한 공모전(제목 또는 `url`이 같음)이면 경고한다.
+- 날짜 폴더의 PNG와 타이밍 파일은 커밋하지 않는다. `data.json`, `posters/`, `caption.txt`만 남긴다.
+
+순위를 매기는 특집(TOP 5)은 아래처럼 만든다.
+
 ## 새 회차 만들기
 
 ```bash
