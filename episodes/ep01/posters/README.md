@@ -1,23 +1,23 @@
 # episodes/ep01/posters/ — 공모전 공식 포스터·공고 이미지 슬롯
 
-v2(트랙 2)에서 각 항목의 3D 카드로 쓸 공식 포스터/공고 이미지를 여기에 둡니다.
-파일이 없으면 렌더러는 3D 순위 숫자로 대신합니다.
+각 카드에 넣을 공식 포스터/공고 이미지를 여기에 둡니다.
+파일이 없으면 제목이 지면을 채웁니다.
 
 ## 파일 규칙
 - 파일명: `<rank>_<slug>.jpg` (jpg q85, 장변 1600px 이하, 1MB 이하 권장)
-- 자르지 않고 통째로 보여 주므로 세로·가로 비율은 자유. 장변이 1000px보다 작으면 쓰지 않는다.
+- 비율은 자유. 가로는 통째로, 세로는 윗부분이 보인다. 장변이 1000px보다 작으면 쓰지 않는다.
 - 출처가 확인된 **공식 공고 페이지/주최 측 배포 이미지**만 사용. 저작권이 불확실하면 쓰지 말고 비워 둔다.
 
-## EP.01 슬롯 (2027.01.01 기준 — 아직 이미지 없음)
+## EP.01 슬롯 (2027.01.01 기준)
 
 | 순위 | 파일명 | 공모전 | 출처 URL | 수집일 | 비고 |
 |---|---|---|---|---|---|
-| 05 | `05_learning-science.jpg` | 2027 국내외 대학생 학습과학 해커톤 (서울대 학습과학연구소·AI기반교육연구센터) | TODO | — | 공식 포스터/OG 이미지 |
-| 04 | `04_emotion-in-motion.jpg` | Emotion in Motion — Hackster × Arduino × Renesas | TODO | — | 공식 OG/배너 |
-| 03 | `03_kling-openart.jpg` | KlingAI × OpenArt — Global Original Animation Challenge | TODO | — | 공식 OG/배너 |
-| 02 | `02_tapnow-kling.jpg` | TapNow × Kling AI Film — Original Animation Contest | TODO | — | 공식 OG/배너 |
-| 01 | `01_google-quantum.jpg` | Google Quantum AI — Verifiable Quantum Circuit Compilation (Kaggle) | TODO | — | 대회 배너 |
-| (표지) | `cover.jpg` | (선택) 표지 배경 | TODO | — | 없으면 3D `TOP 5` |
+| 05 | `05_learning-science.jpg` | 2027 국내외 대학생 학습과학 해커톤 (서울대 학습과학연구소·AI기반교육연구센터) | https://www.snu.ac.kr/snunow/events?md=v&bbsidx=181127 | 2027-01-01 | 공지 첨부 포스터 |
+| 04 | `04_emotion-in-motion.jpg` | Emotion in Motion — Hackster × Arduino × Renesas | https://www.hackster.io/contests/emotion-in-motion | — | TODO. 사이트가 자동 접속을 차단(403). 브라우저로 직접 저장 필요 |
+| 03 | `03_kling-openart.jpg` | KlingAI × OpenArt — Global Original Animation Challenge | https://openart.ai/programs/kling-animation-challenge/ | 2027-01-01 | 대회 페이지 대표 이미지(OG 원본) |
+| 02 | `02_tapnow-kling.jpg` | TapNow × Kling AI Film — Original Animation Contest | https://tapnow.ai/event/88 | 2027-01-01 | 대회 페이지 OG 이미지 |
+| 01 | `01_google-quantum.jpg` | Google Quantum AI — Verifiable Quantum Circuit Compilation (Kaggle) | https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation | — | TODO. OG 이미지에 오래된 참가자 수(12명)가 박혀 있어 쓰지 않음 |
+| (표지) | `cover.jpg` | (선택) | — | — | 없으면 제목이 지면을 채운다 |
 
 ## 사용 근거·삭제 요청
 - 사용 목적: 공모전 정보 매거진의 보도·소개 목적 인용(© 각 주최 측). 출처를 표기하고, 주최 측 요청 시 즉시 교체·삭제한다.
