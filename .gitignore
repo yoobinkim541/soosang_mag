@@ -1,0 +1,33 @@
+# ---- build outputs & large media (never commit) ----
+out/
+frames/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+*.aac
+
+# generated music bed — supply locally (see README.md)
+audio/gen_bgm.*
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- secrets / local env ----
+.env
+.env.*
+*.pem
+*.key
+secrets/
+credentials*.json
+token*.json
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
