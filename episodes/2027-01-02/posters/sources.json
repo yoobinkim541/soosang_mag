@@ -1,0 +1,69 @@
+[
+ {
+  "idx": 1,
+  "name": "뉴테이크 AI 영상 공모전 NEW TAKE ON AI",
+  "file": "01.jpg",
+  "page_url": "https://aikive.com/event/801d4e8cf26949ddba0ed968517f1e05",
+  "at": "2027-01-02 01:34",
+  "ok": true,
+  "img_url": "https://cdn.aikive.com/public/images/01a207ca-53d9-72c9-ad63-6916e08f0f9d.png",
+  "meta": "og:image",
+  "reason": "",
+  "src_size": "1920x1080",
+  "out_size": "1600x900",
+  "kb": 219
+ },
+ {
+  "idx": 2,
+  "name": "Picsart × Seedance 2.6 AI 영상 챌린지",
+  "file": "02.jpg",
+  "page_url": "https://picsart.com/challenges/picsart-x-seedance-26-my-best-creation-6b292c3ffc49c0cd042b5f66/",
+  "at": "2027-01-02 01:34",
+  "ok": true,
+  "img_url": "https://pcdn.picsart.com/cms-uploads/7691caae-f477-4992-b3d6-92d86b29dfd6.png",
+  "meta": "og:image",
+  "reason": "",
+  "src_size": "1200x1200",
+  "out_size": "1200x1200",
+  "kb": 143
+ },
+ {
+  "idx": 3,
+  "name": "제1회 AIMMOVIE AI Film Awards",
+  "file": "03.jpg",
+  "page_url": "https://awards.aimmovie.com/",
+  "at": "2027-01-02 01:34",
+  "ok": true,
+  "img_url": "https://awards.aimmovie.com/images/og.jpeg",
+  "meta": "og:image",
+  "reason": "",
+  "src_size": "2400x1260",
+  "out_size": "1600x840",
+  "kb": 96
+ },
+ {
+  "idx": 4,
+  "name": "Cheer with Miora 연말 AI 영상 공모전",
+  "file": "04.jpg",
+  "page_url": "https://miora.design/arena/activity/7",
+  "at": "2027-01-02 01:34",
+  "ok": true,
+  "img_url": "https://static.d.gtimg.com/miora-public/share-og.jpg",
+  "meta": "og:image",
+  "reason": "",
+  "src_size": "1200x630",
+  "out_size": "1200x630",
+  "kb": 188
+ },
+ {
+  "idx": 5,
+  "name": "GenRank.com 개발·영상 공모전",
+  "file": "05.jpg",
+  "page_url": "https://www.genrank.com/ko-kr/contest",
+  "at": "2027-01-02 01:39",
+  "ok": false,
+  "img_url": "",
+  "meta": "",
+  "reason": "페이지 HTTP 403 / 대체 URL(https://linkareer.com/activity/372069): 해상도 낮음(740x925, 긴 변 1000px 이상 필요)"
+ }
+]

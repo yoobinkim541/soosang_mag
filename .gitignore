@@ -32,7 +32,7 @@ Thumbs.db
 .idea/
 .vscode/
 
-# ---- 매일 회차(episodes/YYYY-MM-DD): data.json·posters·caption.txt·dm_template.txt만 보관 ----
+# ---- 매일 회차(episodes/YYYY-MM-DD): data.json·dm_template.txt·caption.txt·selection_report.json·posters만 보관 ----
 episodes/20*/slides/
 episodes/20*/*.png
 episodes/20*/timing.json
