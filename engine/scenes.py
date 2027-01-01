@@ -1,309 +1,162 @@
 # -*- coding: utf-8 -*-
-"""Scenes for Contest Magazine Ep.01."""
-import math
+"""장면 템플릿. 각 장면의 render(t)는 장면 로컬 시간 t만의 순수 함수다.
+
+문구·수치는 Episode, 좌표는 layout(릴스/슬라이드), 등장 시각은 timeline.json의 events에서 받는다.
+배경(core.Backgrounds) 위에 공식 포스터(없으면 제목을 담은 강조색 판)와 활자만 놓는다. 색·구도는 데이터에서 자동으로 정해진다.
+"""
 from PIL import Image, ImageDraw
 from core import *
+from episode import fit_size, fmt_prize
+from layout import M
+from motion import NumberRoll, TextReveal
+from visuals import Poster, empty_slot
 
-# ------------------------------------------------------------------ data
-ITEMS = [
-    dict(  # shown first = rank 05
-        rank="05", tag="HACKATHON · SEOUL",
-        host=["서울대 학습과학연구소", "AI기반교육연구센터"],
-        title=["학습과학", "해커톤 2027"],
-        prize_kind="krw", prize_value=600, prize_size=190,
-        prize_note="1등 300만 · 2등 200만 · 3등 100만 + 숙식",
-        dl_label="접수 마감 · 시각 미표기",
-        dl_date="2027.01.04 (월)",
-        dday="D-3", urgent=True,
-        point=["AI로 '배움의 앱' 만들기 — 무료,", "관악캠퍼스 2박 3일 숙식 제공"],
-    ),
-    dict(
-        rank="04", tag="HARDWARE · ARDUINO",
-        host=["Hackster × Arduino", "× Renesas"],
-        title=["Emotion", "in Motion"],
-        prize_kind="usd", prize_value=14500, prize_size=168,
-        prize_note="1등 $5,000 · 7개 작품 시상 + 보드 500개",
-        dl_label="무료 UNO R4 WiFi 보드 신청 마감",
-        dl_date="2027.01.11 (월) 16:59",
-        dday="D-10", urgent=False,
-        point=["UNO R4 WiFi로 만드는 감정·모션 로봇", "만 18세 이상 누구나, 참가 무료"],
-    ),
-    dict(
-        rank="03", tag="ANIMATION · GLOBAL",
-        host=["Global Original", "Animation Challenge"],
-        title=["KlingAI ×", "OpenArt"],
-        prize_kind="usd", prize_value=28000, prize_size=168,
-        prize_note="Grand Jury Prize $5,000 · 16개 시상",
-        dl_label="작품 접수 마감",
-        dl_date="2027.01.15 (금) 16:59",
-        dday="D-14", urgent=False,
-        point=["Kling 4.5로 45초~3분 애니메이션", "SNS 공개 게시가 필수 조건"],
-    ),
-    dict(
-        rank="02", tag="AI ANIMATION · GLOBAL",
-        host=["TapNow × Kling AI", "Original Animation Contest"],
-        title=["TapNow ×", "Kling AI Film"],
-        prize_kind="usd", prize_value=60000, prize_size=168,
-        prize_note="1등 $20,000 · 파이널리스트 100편 각 $100",
-        dl_label="시리즈 첫 화 제출 마감",
-        dl_date="2027.01.16 (토) 00:59",
-        dday="D-15", urgent=False,
-        point=["Kling 4.5로 2~10분 애니 '첫 화'", "5인 이하 팀 · 참가 무료"],
-    ),
-    dict(
-        rank="01", tag="KAGGLE · QUANTUM",
-        host=["Google Quantum AI", "Kaggle Competition"],
-        title=["Google", "Quantum AI"],
-        prize_kind="usd", prize_value=150000, prize_size=168,
-        prize_note="1등 $50,000 · 2위 $25,000 · 3위 $10,000",
-        dl_label="참가(규칙 동의) 마감 · 최종 제출 1.21",
-        dl_date="2027.01.14 (목) 08:59",
-        dday="D-13", urgent=False,
-        point=["양자 회로의 Toffoli·큐비트 최소화", "양자물리 배경 없이 도전 · AI 환영"],
-    ),
-]
+PAD = 56                                    # 강조색 판의 위아래 여백
+LEAD = 1.06                                 # 제목 행간(글자 크기 배수)
 
-def fit_size(text, weight, size, maxw, minsize=40):
-    s = size
-    while s > minsize and font(weight, s).getlength(text) > maxw:
-        s -= 2
-    return s
 
-def fmt_prize(kind, v):
-    if kind == "usd":
-        return f"${int(v):,}"
-    return f"{int(v)}만 원"
+def fitted(text, weight, size, color, maxw, minsize=24):
+    return text_sprite(text, weight, fit_size(text, weight, size, maxw, minsize), color)
 
-# ------------------------------------------------------------------ base
+
+def flush(text, weight, size):
+    """획이 정확히 왼쪽 기준선 M에서 시작하는 x. 큰 글자일수록 글꼴의 왼쪽 여백이 눈에 띈다."""
+    return M - font(weight, size).getbbox(text, anchor="ls")[0]
+
+
 class Scene:
-    theme = "dark"
-    def __init__(self, name, dur):
-        self.name = name
-        self.dur = dur
+    theme, ink, accent = "dark", OFF, LIME   # 배경 / 글자색 / 강조색
 
-class CoverScene(Scene):
-    theme = "dark"
-    glow = "lime"
-    def __init__(self, bg):
-        super().__init__("cover", 2.4)
-        self.bg = bg
-        self.kicker = text_sprite("2027 JANUARY · AI & HACKATHON", "ExtraBold", 28, LIME, tracking=3.5)
-        self.t1 = text_sprite("놓치면 아까운", "ExtraBold", fit_size("놓치면 아까운", "ExtraBold", 140, 936), OFF)
-        self.t2 = text_sprite("AI·해커톤", "ExtraBold", fit_size("AI·해커톤", "ExtraBold", 140, 936), OFF)
-        self.t3 = text_sprite("TOP 5", "Black", fit_size("TOP 5", "Black", 340, 940), LIME)
-        self.label = text_sprite("TOTAL PRIZE — 총상금", "ExtraBold", 26, (156, 160, 168), tracking=3.5)
-        self.plus = text_sprite("+ 600만 원", "Black", fit_size("+ 600만 원", "Black", 110, 936), LIME)
-        self.sub = text_sprite("≈ 약 3억 6천만 원 (환율 1,400원 기준) · 5곳 모두 무료", "SemiBold", 38, (176, 180, 188))
-        self.chip_txt = text_sprite("최단 마감 D-3", "ExtraBold", 30, BG)
-        cw = int(self.chip_txt.width + 56)
-        self.chip = rounded_sprite(cw, 60, 30, fill=ORANGE + (255,))
-        self.chip_w = cw
+    def __init__(self, name, plan, bg, lay):
+        self.name, self.bg, self.lay = name, bg, lay
+        self.dur, self.ev = plan["dur_s"], plan["events"]
 
-    def render(self, t):
-        c = self.bg.dark_canvas(t, self.glow)
-        d = ImageDraw.Draw(c)
-        # kicker (already on at frame 0 so the first frame works as a cover)
-        sq = int(16 * s_clamp(anim(t, 0.0, 0.22, ease_out_back), 0.2, 1.0))
-        d.rectangle((72, 336, 72 + sq, 336 + sq), fill=LIME)
-        paste(c, self.kicker, 100, 352, alpha=1.0, dy=(1 - anim(t, 0.0, 0.3, ease_out_quart)) * 16)
-        # urgency chip top-right
-        ca = anim(t, 0.78, 0.22); cs = 0.5 + 0.5 * anim(t, 0.78, 0.34, ease_out_back)
-        if ca > 0:
-            img = self.chip if cs >= 0.999 else self.chip.resize((max(1, int(self.chip_w * cs)), max(1, int(60 * cs))), Image.LANCZOS)
-            x = 1008 - self.chip_w
-            y = 322 + (60 - img.height) // 2
-            c.paste(rgba_img(img, ca), (x, y), rgba_img(img, ca))
-            paste(c, self.chip_txt, 1008 - 28, 352, alpha=ca, anchor="r", scale=cs)
-        # headline stack
-        for sp, y, t0, dly in ((self.t1, 520, 0.0, 30), (self.t2, 678, 0.02, 30)):
-            dy = (1 - anim(t, t0, 0.32, ease_out_quart)) * dly
-            paste(c, sp, 68, y, alpha=1.0, dy=dy)
-        # TOP 5 punch-in
-        sc = 0.90 + 0.10 * anim(t, 0.0, 0.42, ease_out_back)
-        fl = 6 * math.sin((t - 0.55) * 1.6) if t > 0.55 else 0
-        paste(c, self.t3, 62, 1012 + fl, alpha=1.0, scale=sc)
-        # hairline
-        lw = int(936 * anim(t, 0.08, 0.28, ease_out_quart))
-        if lw > 0:
-            d.rectangle((72, 1068, 72 + lw, 1069), fill=(70, 74, 82))
-        # total prize label
-        paste(c, self.label, 72, 1122, alpha=anim(t, 0.10, 0.24), dy=(1 - anim(t, 0.10, 0.30)) * 14)
-        # counter
-        cnt_t = seg(t, 0.12, 0.80)
-        val = int(round(252500 * ease_out_cubic(cnt_t)))
-        ps = 152
-        a = anim(t, 0.12, 0.14)
-        pop = 1.0 + 0.035 * math.sin(math.pi * seg(t, 0.80, 1.0)) if t > 0.80 else 1.0
-        sp = text_sprite(fmt_prize("usd", val), "Black", ps, OFF, cache=False)
-        paste(c, sp, 68, 1294, alpha=a, scale=pop)
-        # + 600만 원
-        a2 = anim(t, 0.45, 0.25); dy2 = (1 - anim(t, 0.45, 0.34, ease_out_quart)) * 30
-        paste(c, self.plus, 66, 1440, alpha=a2, dy=dy2)
-        # sub line
-        a3 = anim(t, 0.62, 0.25); dy3 = (1 - anim(t, 0.62, 0.34)) * 18
-        paste(c, self.sub, 72, 1506, alpha=a3, dy=dy3)
+    def canvas(self, t):
+        if self.theme == "light":
+            return self.bg.light_canvas(t)
+        return self.bg.dark_canvas(t, "orange" if self.accent == ORANGE else "lime")
+
+    def rise(self, c, sp, x, y, t, t0):
+        paste(c, sp, x, y, alpha=anim(t, t0, 0.2), dy=(1 - anim(t, t0, 0.4, ease_out_quart)) * 24)
+
+
+class EditorialScene(Scene):
+    """표지와 카드가 함께 쓰는 지면. 포스터가 있으면 사진 아래에 제목을 놓는다.
+    없으면 표지는 제목이 지면을 채우고, 카드는 포스터 자리에 강조색 판을 깔아 제목을 그 안에 크게 넣는다."""
+    instant = False                         # True면 첫 프레임부터 소개·제목이 보인다(표지 썸네일용)
+    panel = 0                               # 강조색 판의 높이(포스터 없는 카드만)
+
+    def setup(self, poster, sub, title, prize, title_inks=None):
+        L = self.lay
+        maxw = L.right - M
+        self.panel = 0 if poster or title_inks else L.photo_h
+        self.poster = Poster(empty_slot(poster) if isinstance(poster, str) else Image.open(poster).convert("RGB"), L) if poster else None
+        self.sub = fitted(sub, "SemiBold", L.sub, self.ink, maxw)
+        ps = fit_size(prize, "ExtraBold", L.prize_photo if poster else L.prize, maxw)
+        self.y_foot = L.bottom
+        self.y_prize = self.y_foot - L.foot - 36
+        self.y_sub = L.top + (self.poster.h if self.poster else self.panel or 20) + 40 + L.sub
+        # 제목은 폭에 맞추고, 그래도 상금과 부딪히면 높이에 맞춰 더 줄인다
+        ts = min(fit_size(s, "ExtraBold", L.title_photo if poster else L.title, maxw, 56) for s in title)
+        room = self.panel - 2 * PAD if self.panel else self.y_prize - round(ps * 0.74) - 24 - self.y_sub - 28
+        while ts > 40 and ts * (0.88 + LEAD * (len(title) - 1) + 0.24) > room:
+            ts -= 2
+        self.title = [TextReveal(text_sprite(s, "ExtraBold", ts, col), s, "ExtraBold", ts, col, by="word", stagger=0.05)
+                      for s, col in zip(title, title_inks or [BG if self.panel else self.ink] * len(title))]
+        self.lead = round(ts * LEAD)
+        self.title_x = [flush(s, "ExtraBold", ts) for s in title]
+        self.prize_x = flush(prize, "ExtraBold", ps)
+        self.prize = NumberRoll(prize, "ExtraBold", ps, self.ink if title_inks else self.accent)
+        self.y_title = self.y_sub + 28 + round(ts * 0.88)
+        if self.panel:                      # 제목은 판의 아래쪽에 붙인다
+            self.y_title = L.top + self.panel - PAD - round(ts * 0.12) - (len(title) - 1) * self.lead
+
+    def draw_body(self, t):
+        L, ev = self.lay, self.ev
+        c = self.canvas(t)
+        if self.poster:
+            self.poster.draw(c, L.top, 1 if L.still else clamp(t / self.dur),
+                             1 if L.still or self.instant else anim(t + 1 / FPS, 0, 0.5, ease_out_quart))
+        if self.panel:
+            h = round(self.panel * (1 if L.still else anim(t + 1 / FPS, 0, 0.5, ease_out_quart)))
+            ImageDraw.Draw(c).rectangle((0, L.top, L.w, L.top + h - 1), fill=self.accent)
+        s0 = -9 if self.instant else ev["sub_in"]
+        h0 = -9 if self.instant else ev["title_in"]
+        self.rise(c, self.sub, M, self.y_sub, t, s0)
+        for i, tr in enumerate(self.title):
+            tr.draw(c, self.title_x[i], self.y_title + i * self.lead, t - h0 - i * 0.08)
+        self.prize.draw(c, self.prize_x, self.y_prize, t, ev["counter_start"], ev["counter_end"])
         return c
 
-def s_clamp(x, a, b):
-    return max(a, min(b, x))
 
-# ------------------------------------------------------------------ item
-class ItemScene(Scene):
-    theme = "dark"
-    def __init__(self, bg, item):
-        super().__init__("item" + item["rank"], item.get("dur", 4.8))
-        self.bg = bg
-        self.it = item
-        self.glow = "orange" if item["urgent"] else "lime"
-        # pill
-        self.pill_txt = text_sprite(item["tag"], "ExtraBold", 26, BG, tracking=2.5)
-        pw = int(self.pill_txt.width + 52)
-        self.pill = rounded_sprite(pw, 54, 27, fill=LIME + (255,))
-        self.pill_w = pw
-        self.no = text_sprite(f"NO.{item['rank']} / 05", "SemiBold", 26, (146, 150, 158), tracking=2.5)
-        # rank numeral
-        self.rank = text_sprite(item["rank"], "Black", 290, LIME)
-        # host
-        self.host = [text_sprite(line, "Medium", fit_size(line, "Medium", 34, 520, 24), (176, 180, 188)) for line in item["host"]]
-        # title
-        ts = min(fit_size(l, "ExtraBold", 116, 936, 56) for l in item["title"])
-        self.title = [text_sprite(l, "ExtraBold", ts, OFF) for l in item["title"]]
-        self.label = text_sprite("PRIZE POOL", "ExtraBold", 24, LIME, tracking=3.5)
-        self.pnote = text_sprite(item["prize_note"], "Medium", fit_size(item["prize_note"], "Medium", 38, 936, 26), (168, 172, 180))
-        # band
-        self.band = rounded_sprite(936, 126, 30, fill=(OFF + (14,)) if not item["urgent"] else (ORANGE + (255,)),
-                                   border=None if item["urgent"] else (OFF + (58,)), bw=0 if item["urgent"] else 2)
-        lab_col = (24, 24, 24) if item["urgent"] else (196, 200, 208)
-        date_col = BG if item["urgent"] else OFF
-        dday_col = BG if item["urgent"] else LIME
-        self.dl_label = text_sprite(item["dl_label"], "SemiBold", fit_size(item["dl_label"], "SemiBold", 25, 560, 18), lab_col)
-        self.dl_date = text_sprite(item["dl_date"], "Bold", 50, date_col)
-        self.dday = text_sprite(item["dday"], "Black", 84, dday_col)
-        self.dday_note = text_sprite("D-day는 2027.01.01 기준", "Regular", 24, (128, 132, 140))
-        self.plabel = text_sprite("POINT", "ExtraBold", 24, LIME, tracking=3.5)
-        self.point = [text_sprite(l, "Regular", fit_size(l, "Regular", 46, 936, 30), (232, 230, 224)) for l in item["point"]]
+class CoverScene(EditorialScene):
+    instant = True
+
+    def __init__(self, ep, plan, bg, lay):
+        super().__init__("cover", plan, bg, lay)
+        cv = ep.cover
+        self.setup(cv["slot"], ep.kicker, [*cv["headline"], cv["punch"]], cv["total"],
+                   [OFF] * len(cv["headline"]) + [LIME])
+        self.foot = fitted(cv["foot"], "SemiBold", lay.foot, self.ink, lay.right - M)
 
     def render(self, t):
-        c = self.bg.dark_canvas(t, self.glow)
-        d = ImageDraw.Draw(c)
-        it = self.it
-        # pill
-        a = anim(t, 0.26, 0.32); dx = -(1 - anim(t, 0.26, 0.45, ease_out_quart)) * 46
-        if a > 0:
-            c.paste(rgba_img(self.pill, a), (72 + int(dx), 316), rgba_img(self.pill, a))
-            paste(c, self.pill_txt, 72 + 26, 352, alpha=a, dx=dx)
-        paste(c, self.no, 1008, 352, anchor="r", alpha=anim(t, 0.34, 0.3), dy=(1 - anim(t, 0.34, 0.4)) * 14)
-        # rank numeral
-        ra = anim(t, 0.26, 0.26)
-        rs = 0.78 + 0.22 * anim(t, 0.26, 0.52, ease_out_back)
-        rdy = 0
-        if t > 0.9:
-            rdy = 7 * math.sin((t - 0.9) * 1.25)
-        paste(c, self.rank, 62, 630 + rdy, alpha=ra, scale=rs)
-        # host right column
-        for i, sp in enumerate(self.host):
-            t0 = 0.40 + i * 0.07
-            paste(c, sp, 1008, 500 + i * 48, anchor="r", alpha=anim(t, t0, 0.3),
-                  dy=(1 - anim(t, t0, 0.42, ease_out_quart)) * 20)
-        # headline
-        for i, sp in enumerate(self.title):
-            t0 = 0.46 + i * 0.08
-            paste(c, sp, 70, 772 + i * 114, alpha=anim(t, t0, 0.34),
-                  dy=(1 - anim(t, t0, 0.5, ease_out_quart)) * 54)
-        # hairline
-        lw = int(936 * anim(t, 0.72, 0.36, ease_out_quart))
-        if lw > 0:
-            d.rectangle((72, 944, 72 + lw, 945), fill=(70, 74, 82))
-        # prize
-        paste(c, self.label, 72, 996, alpha=anim(t, 0.82, 0.28), dy=(1 - anim(t, 0.82, 0.4)) * 14)
-        ct0 = 0.86
-        cnt_t = seg(t, ct0, ct0 + 0.72)
-        val = it["prize_value"] * ease_out_cubic(cnt_t)
-        pa = anim(t, ct0, 0.16)
-        pop = 1.0 + (0.03 * math.sin(math.pi * seg(t, ct0 + 0.72, ct0 + 1.0)) if t > ct0 + 0.72 else 0.0)
-        disp = fmt_prize(it["prize_kind"], round(val))
-        sp = text_sprite(disp, "Black", it["prize_size"], OFF, cache=False)
-        paste(c, sp, 66, 1140, alpha=pa, scale=pop)
-        # prize note
-        paste(c, self.pnote, 72, 1230, alpha=anim(t, 1.32, 0.3), dy=(1 - anim(t, 1.32, 0.42)) * 20)
-        # deadline band
-        ba = anim(t, 1.12, 0.3); bdy = (1 - anim(t, 1.12, 0.46, ease_out_quart)) * 40
-        if ba > 0:
-            by = int(1268 + bdy)
-            c.paste(rgba_img(self.band, ba), (72, by), rgba_img(self.band, ba))
-            paste(c, self.dl_label, 72 + 36, by + 45, alpha=ba)
-            paste(c, self.dl_date, 72 + 36, by + 103, alpha=ba)
-            da = anim(t, 1.40, 0.2); ds = 0.6 + 0.4 * anim(t, 1.40, 0.38, ease_out_back)
-            paste(c, self.dday, 1008 - 38, by + 96, alpha=da, scale=ds, anchor="r")
-        paste(c, self.dday_note, 1008, 1436, anchor="r", alpha=anim(t, 1.62, 0.3))
-        # point
-        paste(c, self.plabel, 72, 1442, alpha=anim(t, 1.42, 0.28), dy=(1 - anim(t, 1.42, 0.4)) * 14)
-        for i, sp in enumerate(self.point):
-            t0 = 1.48 + i * 0.08
-            paste(c, sp, 72, 1502 + i * 58, alpha=anim(t, t0, 0.32),
-                  dy=(1 - anim(t, t0, 0.46, ease_out_quart)) * 28)
+        c = self.draw_body(t)
+        self.rise(c, self.foot, M, self.y_foot, t, self.ev["foot_in"])
         return c
 
-# ------------------------------------------------------------------ CTA
+
+class ItemScene(EditorialScene):
+    """강조색이 곧 정보다: 오렌지 = 마감 임박, 라임 = 나머지."""
+
+    def __init__(self, item, plan, bg, lay):
+        super().__init__("item" + item.rank, plan, bg, lay)
+        self.accent = ORANGE if item.urgent else LIME
+        self.setup(item.poster, item.sub_line, item.title, fmt_prize(item.prize_kind, item.prize_value))
+        self.dday = text_sprite(item.dday, "ExtraBold", lay.foot, self.accent)
+        self.x_deadline = M + self.dday.width + 22
+        self.deadline = fitted(item.deadline, "SemiBold", lay.foot, self.ink, lay.right - self.x_deadline)
+
+    def render(self, t):
+        c = self.draw_body(t)
+        t0 = self.ev["dday_pop"]
+        self.rise(c, self.dday, M, self.y_foot, t, t0)
+        self.rise(c, self.deadline, self.x_deadline, self.y_foot, t, t0 + 0.06)
+        return c
+
+
 class CTAScene(Scene):
-    theme = "light"
-    def __init__(self, bg):
-        super().__init__("cta", 4.56)
-        self.bg = bg
-        self.kicker = text_sprite("COMMENT EVENT", "ExtraBold", 28, BG, tracking=4)
-        self.l1 = text_sprite("댓글에", "Black", fit_size("댓글에", "Black", 132, 936), BG)
-        self.word = text_sprite("'공모전'", "Black", fit_size("'공모전'", "Black", 150, 760), BG)
-        ww = int(self.word.width + 92)
-        self.sticker = rounded_sprite(ww, 200, 40, fill=LIME + (255,))
-        self.sticker_w = ww
-        # composite sticker: lime rounded plate + word centred by ink bbox
-        comp = Image.new("RGBA", (ww, 200), (0, 0, 0, 0))
-        comp.alpha_composite(self.sticker)
-        wimg = self.word.img
-        bbox = wimg.getchannel("A").getbbox()
-        wc = wimg.crop(bbox)
-        comp.alpha_composite(wc, ((ww - wc.width) // 2, (200 - wc.height) // 2))
-        self.sticker_comp = comp
-        self.l2 = text_sprite("남기면", "Black", 132, BG)
-        self.l3 = text_sprite("링크 + 마감 요약을", "Bold", fit_size("링크 + 마감 요약을", "Bold", 82, 936), BG)
-        self.l4 = text_sprite("DM으로 바로 보내드려요", "Bold", fit_size("DM으로 바로 보내드려요", "Bold", 82, 936), BG)
-        self.s1 = text_sprite("저장해 두고 마감 전에 다시 보기", "SemiBold", fit_size("저장해 두고 마감 전에 다시 보기", "SemiBold", 46, 936), (34, 36, 40))
-        self.s2 = text_sprite("친구에게 공유하면 같이 준비할 수 있어요", "Medium", fit_size("친구에게 공유하면 같이 준비할 수 있어요", "Medium", 44, 936), (96, 97, 98))
-        self.foot = text_sprite("CONTEST MAGAZINE — EP.01 · 2027.01", "SemiBold", 24, (120, 120, 116), tracking=3)
+    theme, ink = "light", BG
+
+    def __init__(self, ep, plan, bg, lay):
+        super().__init__("cta", plan, bg, lay)
+        l1, word, l2, dm1, dm2 = ep.cta["lines"]
+        maxw = lay.right - M
+        size = min(fit_size(s, "ExtraBold", 216, maxw, 56) for s in (l1, word, l2))
+        self.lead = round(size * LEAD)
+        self.big = [(text_sprite(s, "ExtraBold", size, BG), flush(s, "ExtraBold", size), ev) for s, ev in
+                    ((l1, "l1_in"), (word, "keyword_in"), (l2, "l2_in"))]
+        x0, y0, x1, y1 = font("ExtraBold", size).getbbox(word, anchor="ls")
+        self.mark = (0, y0 - 14, M + x1 - x0 + 28, y1 + 14)      # 댓글 키워드에 긋는 라임 형광펜(왼쪽 끝까지)
+        self.dm = [fitted(s, "SemiBold", 56, BG, maxw) for s in (dm1, dm2)]
+        self.foot = fitted(ep.cta["foot"], "Medium", 34, (84, 85, 88), maxw)
 
     def render(self, t):
-        c = self.bg.light_canvas(t)
-        d = ImageDraw.Draw(c)
-        # kicker
-        sq = int(16 * s_clamp(anim(t, 0.22, 0.32, ease_out_back), 0.2, 1.0))
-        d.rectangle((72, 376, 72 + sq, 376 + sq), fill=BG)
-        paste(c, self.kicker, 100, 392, alpha=anim(t, 0.22, 0.32), dy=(1 - anim(t, 0.22, 0.42)) * 20)
-        # l1
-        paste(c, self.l1, 68, 560, alpha=anim(t, 0.34, 0.34), dy=(1 - anim(t, 0.34, 0.5, ease_out_quart)) * 54)
-        # sticker pop (plate + word move as one)
-        sa = anim(t, 0.58, 0.2)
-        ss = 0.72 + 0.28 * anim(t, 0.58, 0.46, ease_out_back)
-        rot = -5 * (1 - anim(t, 0.58, 0.46, ease_out_back))
-        if sa > 0:
-            simg = self.sticker_comp
-            if abs(ss - 1.0) > 0.002:
-                simg = simg.resize((max(1, int(self.sticker_w * ss)), max(1, int(200 * ss))), Image.LANCZOS)
-            if abs(rot) > 0.05:
-                simg = simg.rotate(rot, resample=Image.BICUBIC, expand=True)
-            simg = rgba_img(simg, sa)
-            cx = 72 + self.sticker_w / 2; cy = 640 + 100
-            c.paste(simg, (int(round(cx - simg.width / 2)), int(round(cy - simg.height / 2))), simg)
-        # l2
-        paste(c, self.l2, 68, 974, alpha=anim(t, 0.78, 0.34), dy=(1 - anim(t, 0.78, 0.5, ease_out_quart)) * 54)
-        # l3 / l4
-        paste(c, self.l3, 70, 1094, alpha=anim(t, 0.94, 0.34), dy=(1 - anim(t, 0.94, 0.5, ease_out_quart)) * 44)
-        paste(c, self.l4, 70, 1190, alpha=anim(t, 1.04, 0.34), dy=(1 - anim(t, 1.04, 0.5, ease_out_quart)) * 44)
-        # hairline
-        lw = int(936 * anim(t, 1.18, 0.36, ease_out_quart))
-        if lw > 0:
-            d.rectangle((72, 1244, 72 + lw, 1245), fill=(196, 193, 184))
-        service = anim(t, 1.30, 0.34); dy = (1 - anim(t, 1.30, 0.46)) * 24
-        paste(c, self.s1, 72, 1306, alpha=service, dy=dy)
-        paste(c, self.s2, 72, 1370, alpha=anim(t, 1.42, 0.34), dy=(1 - anim(t, 1.42, 0.46)) * 24)
-        paste(c, self.foot, 72, 1468, alpha=anim(t, 1.60, 0.3))
+        ev, y = self.ev, self.lay.cta_y
+        c = self.canvas(t)
+        e = anim(t, ev["keyword_in"], 0.35, ease_out_quart)
+        if e > 0:
+            x0, y0, x1, y1 = self.mark
+            ImageDraw.Draw(c).rectangle((x0, y + self.lead + y0, round(x1 * e), y + self.lead + y1), fill=LIME)
+        for i, (sp, x, key) in enumerate(self.big):
+            self.rise(c, sp, x, y + i * self.lead, t, ev[key])
+        for i, sp in enumerate(self.dm):
+            self.rise(c, sp, M, y + 2 * self.lead + 150 + i * 76, t, ev["dm_in"][i])
+        self.rise(c, self.foot, M, self.lay.bottom, t, ev["foot_in"])
         return c
+
+
+def build_scenes(ep, plan, bg, lay):
+    """plan: timeline.json의 scenes(표지, 항목…, CTA 순서)"""
+    return ([CoverScene(ep, plan[0], bg, lay)]
+            + [ItemScene(it, p, bg, lay) for it, p in zip(ep.items, plan[1:-1])]
+            + [CTAScene(ep, plan[-1], bg, lay)])

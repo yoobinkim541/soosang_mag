@@ -1,0 +1,116 @@
+{
+ "fps": 30,
+ "total_frames": 936,
+ "total_s": 31.2,
+ "bpm": 100.0,
+ "beat_s": 0.6,
+ "tolerance_ms": 10,
+ "cuts_s": [
+  2.4,
+  7.2,
+  12.0,
+  16.8,
+  21.6,
+  26.4
+ ],
+ "drop_cut_s": 7.2,
+ "scenes": [
+  {
+   "name": "cover",
+   "start_s": 0.0,
+   "dur_s": 2.4,
+   "beats": 4,
+   "events": {
+    "counter_start": 0.3,
+    "counter_end": 1.2,
+    "foot_in": 1.2
+   }
+  },
+  {
+   "name": "item05",
+   "start_s": 2.4,
+   "dur_s": 4.8,
+   "beats": 8,
+   "events": {
+    "sub_in": 0.3,
+    "title_in": 0.6,
+    "counter_start": 0.9,
+    "counter_end": 1.8,
+    "dday_pop": 2.4
+   }
+  },
+  {
+   "name": "item04",
+   "start_s": 7.2,
+   "dur_s": 4.8,
+   "beats": 8,
+   "events": {
+    "sub_in": 0.3,
+    "title_in": 0.6,
+    "counter_start": 0.9,
+    "counter_end": 1.8,
+    "dday_pop": 2.4
+   }
+  },
+  {
+   "name": "item03",
+   "start_s": 12.0,
+   "dur_s": 4.8,
+   "beats": 8,
+   "events": {
+    "sub_in": 0.3,
+    "title_in": 0.6,
+    "counter_start": 0.9,
+    "counter_end": 1.8,
+    "dday_pop": 2.4
+   }
+  },
+  {
+   "name": "item02",
+   "start_s": 16.8,
+   "dur_s": 4.8,
+   "beats": 8,
+   "events": {
+    "sub_in": 0.3,
+    "title_in": 0.6,
+    "counter_start": 0.9,
+    "counter_end": 1.8,
+    "dday_pop": 2.4
+   }
+  },
+  {
+   "name": "item01",
+   "start_s": 21.6,
+   "dur_s": 4.8,
+   "beats": 8,
+   "events": {
+    "sub_in": 0.3,
+    "title_in": 0.6,
+    "counter_start": 0.9,
+    "counter_end": 1.8,
+    "dday_pop": 2.4
+   }
+  },
+  {
+   "name": "cta",
+   "start_s": 26.4,
+   "dur_s": 4.8,
+   "beats": 8,
+   "events": {
+    "l1_in": 0.3,
+    "keyword_in": 0.6,
+    "l2_in": 0.9,
+    "dm_in": [
+     1.2,
+     1.5
+    ],
+    "foot_in": 2.4
+   }
+  }
+ ],
+ "audio_slice": {
+  "start_beat": 5,
+  "start_s": 3.265,
+  "dur_s": 31.2
+ }
+}

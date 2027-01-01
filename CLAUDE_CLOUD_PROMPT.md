@@ -3,6 +3,8 @@
 > 유빈님이 Claude Code Cloud(또는 Claude Code) 세션을 열고 저장소 `yoobinkim541/soosang-mag`를 연결한 뒤,
 > 아래 코드 블록 **전체를 그대로 붙여넣어** 실행하면 됩니다. (세부 명세는 저장소 안 `docs/roadmap.md`에 있습니다.)
 
+> **이 프롬프트의 작업은 반영되었습니다(2027-01-01).** 현재 구조는 `CLAUDE.md`, 명세와 달라진 점은 `docs/roadmap.md` 상단을 보세요.
+
 ```text
 너는 인스타그램 공모전·해커톤 매거진 '수상각(@soosang.mag)'의 콘텐츠 제작 파이프라인 저장소
 `yoobinkim541/soosang-mag` (private)를 고도화하는 시니어 모션그래픽·비디오 엔지니어다.
