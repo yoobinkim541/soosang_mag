@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """피드 캐러셀 PNG. 릴스와 같은 장면 클래스를 슬라이드 레이아웃으로, 모든 모션이 끝난 상태로 그린다."""
 import os
+from pathlib import Path
 import core
 from core import Backgrounds
 from episode import EpisodeError
@@ -30,11 +31,11 @@ def check(name, h):
     return [f"{name}: {b}" for b in bad]
 
 
-def render_slides(ep, plan, size):
+def render_slides(ep, plan, size, out_dir=None):
     lay = slide_layout(size[1])
     scenes = build_scenes(ep, plan["scenes"], Backgrounds(size[1]), lay)
     chrome = Chrome(lay, len(scenes))
-    out_dir = ep.dir / "slides"
+    out_dir = Path(out_dir or ep.dir / "slides")
     os.makedirs(out_dir, exist_ok=True)
     bad = []
     for i, (s, name) in enumerate(zip(scenes, slide_names(ep))):

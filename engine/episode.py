@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """episodes/<ep>/data.json 로더·검증. 렌더러·오디오는 여기서 만든 Episode만 받는다."""
 import json
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -39,7 +40,7 @@ class Item:
     days_left: int
     dday: str
     urgent: bool
-    poster: Path                # 없으면 None
+    poster: Path                # 없으면 None, --guide면 빈 자리에 적을 이름(str)
 
     @property
     def sub_line(self):
@@ -137,18 +138,31 @@ def _transition(d, where, default):
     return name, tr.get("dur_s", TRANSITIONS[name][1])
 
 
-def _poster(d, where, base, warnings):
-    """포스터 경로. 파일이 없거나 너무 작으면 경고하고 None(제목이 지면을 채운다)."""
-    path = base / d["poster"] if d.get("poster") else None
-    if path and not path.exists():
-        warnings.append(f"{where}: 포스터 {d['poster']} 없음 → 활자 지면으로 대체")
+def _poster(d, name, where, base, warnings, guide, required=True):
+    """카드에 넣을 포스터 파일 Path. 없으면 None(포스터 없는 배치), guide면 빈 자리에 적을 파일 이름(str).
+
+    posters/에서 이름이 순위로 시작하는 이미지(04.jpg, 04_아무이름.png)를 찾는다. "poster"에 경로를 적으면 그 파일을,
+    null을 적으면 파일이 있어도 쓰지 않는다."""
+    if "poster" in d and not d["poster"]:
         return None
-    if path:
-        with Image.open(path) as im:
-            if max(im.size) < 1000:
-                warnings.append(f"{where}: 포스터가 작습니다({im.width}×{im.height}, 장변 1000px 이상 필요) → 활자 지면으로 대체")
-                return None
-    return path
+    slot = d.get("poster", f"posters/{name}.jpg")
+    if "poster" in d:
+        found = [base / slot] if (base / slot).exists() else []
+    else:
+        found = sorted(p for p in (base / "posters").glob(f"{name}*")
+                       if re.fullmatch(rf"{re.escape(name)}([_-].*)?\.(jpe?g|png|webp)", p.name, re.I))
+    if len(found) > 1:
+        raise EpisodeError(f"{where}: 포스터가 여러 장입니다: {', '.join(p.name for p in found)}")
+    why = f"포스터 없음({slot})"
+    if found:
+        with Image.open(found[0]) as im:
+            if max(im.size) >= 1000:
+                return found[0]
+            why = f"포스터가 작음({found[0].name} {im.width}×{im.height}, 긴 변 1000px 이상 필요)"
+    elif not required and "poster" not in d:
+        return None
+    warnings.append(f"{where}: {why} → 포스터 없는 배치로 그립니다.")
+    return slot if guide else None
 
 
 def _item(r, where, published, threshold, poster):
@@ -177,7 +191,7 @@ def _item(r, where, published, threshold, poster):
     return item
 
 
-def load_episode(path):
+def load_episode(path, guide=False):
     path = Path(path).resolve()
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
@@ -191,7 +205,7 @@ def load_episode(path):
     if not 1 <= len(ritems) <= 5:
         raise EpisodeError(f"items는 1~5개여야 합니다: {len(ritems)}개")
     warnings = []
-    items = [_item(r, f"items[{i}]", published, threshold, _poster(r, f"items[{i}]", path.parent, warnings))
+    items = [_item(r, f"items[{i}]", published, threshold, _poster(r, str(r.get("rank")), f"items[{i}]", path.parent, warnings, guide))
              for i, r in enumerate(ritems)]
     ranks = [it.rank for it in items]
     if len(set(ranks)) != len(ranks):
@@ -205,7 +219,7 @@ def load_episode(path):
     for s in [*cover["headline"], cover["punch"]]:
         _check_width(s, "ExtraBold", 56, TEXT_W, "cover.headline")
     _check_width(cover["foot"], "SemiBold", 24, TEXT_W, "cover.foot")
-    cover["poster_path"] = _poster(cover, "cover", path.parent, warnings)
+    cover["slot"] = _poster(cover, "cover", "cover", path.parent, warnings, guide, required=False)
     cta = {**CTA, **raw.get("cta", {})}
     if len(_lines(cta, "lines", "cta", 5)) != 5:
         raise EpisodeError("cta.lines는 5줄이어야 합니다.")

@@ -4,6 +4,7 @@
   python3 engine/build.py ep01                       # 전체(릴스 + 슬라이드 + 표지/미리보기 + 싱크 검증)
   python3 engine/build.py ep01 --stills 1.2 4.7      # 릴스 스틸만 -> frames/ep01/
   python3 engine/build.py ep01 --slides --slide-size 1080x1440
+  python3 engine/build.py ep01 --guide               # 포스터 넣을 자리 확인용
 """
 import argparse, os, subprocess, sys
 
@@ -36,10 +37,11 @@ def main():
     ap.add_argument("--slides", action="store_true", help="슬라이드만")
     ap.add_argument("--stills", type=float, nargs="+", metavar="T", help="릴스 스틸만(초)")
     ap.add_argument("--slide-size", help="1080x1350 | 1080x1440 (기본: data.json)")
+    ap.add_argument("--guide", action="store_true", help="포스터 넣을 자리를 표시한 슬라이드만 -> out/<ep>/guide/")
     a = ap.parse_args()
     both = not (a.reel or a.slides)
 
-    ep = load_episode(resolve(a.episode))
+    ep = load_episode(resolve(a.episode), a.guide)
     size = parse_size(a.slide_size) if a.slide_size else ep.slide_size
     timing, plan, bed = prepare_timeline(ep)
     for w in ep.warnings:
@@ -47,6 +49,10 @@ def main():
     print(f"{ep.id}: {plan['bpm']} BPM · {plan['total_frames']}프레임 · 컷 {plan['cuts_s']} · 베드 {timing['bed']}")
 
     from make_video import render_stills, render_video
+    if a.guide:
+        from slides import render_slides
+        render_slides(ep, plan, size, f"{ROOT}/out/{ep.id}/guide")
+        return 0
     if a.stills:
         render_stills(ep, plan, a.stills)
         return 0

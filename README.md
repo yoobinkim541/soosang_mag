@@ -24,7 +24,9 @@ python3 engine/build.py ep01 --slides --slide-size 1080x1440
 | 싱크 리포트 | `out/ep01/timing_report.json` |
 
 **음악**: `audio/gen_bgm.wav`(44.1kHz WAV)를 넣으면 BPM·비트·드롭을 검출해 컷을 다시 맞춥니다. 없으면 자체 합성 베드를 씁니다.
-**포스터**: `episodes/<ep>/posters/`에 넣으면 지면 폭을 꽉 채워 들어가고, 없으면 제목이 크게 지면을 채웁니다. 비율은 자유입니다.
+**포스터**: `episodes/<ep>/posters/`에 순위 번호로 시작하는 이름(`04.jpg`, `04_이름.png`)으로 넣으면 그 순위 카드에 자동으로 들어갑니다. 가로·세로 모두 되고(세로는 잘리지 않고 전체가 보입니다), 긴 변 1000px 이상이어야 합니다. 없으면 같은 자리에 강조색 판을 깔고 제목을 크게 넣습니다. 넣을 자리를 미리 보려면 `python3 engine/build.py <ep> --guide`(결과는 `out/<ep>/guide/`, 게시용 아님).
+
+![가로 포스터 / 세로 포스터 / 포스터 없음 / 넣을 자리 안내](docs/poster_states.png)
 
 ## 새 회차 만들기
 
@@ -40,8 +42,9 @@ python3 engine/build.py ep02
 | `id`, `ep_label`, `published_at`, `kicker` | D-day, 마감 임박(3일 이내) 오렌지 강조 |
 | `cover.headline`(1~2줄), `cover.punch`(라임색 마지막 줄) | 총상금과 그 아래 문구(달러·원화·혼합) |
 | `items[]`: `rank`, `title`(1~2줄), `sub`, `prize`(`krw`는 만 원 단위), `deadline` | 글자 크기, 포스터 유무에 따른 구도, 전환 |
-| `items[].poster`(선택): `posters/파일명.jpg` | 마지막 장 문구, 비트·컷·효과음 |
+| 포스터 파일(선택): `posters/순위.jpg` | 마지막 장 문구, 비트·컷·효과음 |
 
+- 포스터 파일이 있어도 쓰지 않으려면 그 항목에 `"poster": null`, 다른 이름을 쓰려면 `"poster": "posters/파일명.jpg"`를 적는다. 표지 사진은 `posters/cover.jpg`.
 - 마감 시각이 공고에 없으면 `deadline`에 `"time_known": false`를 넣는다("시각 미표기"로 표시).
 - 기본값은 `engine/episode.py`의 `AUDIO`·`CTA`에 있다. 회차에서 바꾸려면 `data.json`에 `audio`, `cta`, `cover.foot`, `transition`, `urgent_threshold_days`, `slides.size` 중 필요한 것만 적는다.
 - 템플릿 자체(레이아웃·색·글자 크기)를 고쳤으면 `python3 engine/check_template.py`로 점검한다.

@@ -34,6 +34,7 @@ python3 engine/build.py ep01                                  # 전체 + 싱크 
 python3 engine/build.py ep01 --stills 1.9 6.2 11 30           # 릴스 스틸 -> frames/ep01/
 python3 engine/build.py ep01 --slides                         # 슬라이드만
 python3 engine/build.py ep01 --slides --slide-size 1080x1440  # 3:4 변형(같은 slides/에 덮어씀)
+python3 engine/build.py ep01 --guide                          # 포스터 넣을 자리 표시 -> out/ep01/guide/
 python3 engine/check_template.py                              # 템플릿 점검(까다로운 가짜 회차, 약 8초)
 ```
 
@@ -42,12 +43,12 @@ python3 engine/check_template.py                              # 템플릿 점검
 
 ## 3. 아키텍처
 
-- **`episode.py`** — `load_episode(path) -> Episode`. 필드·글자 폭·순위 중복·지난 마감·포스터를 검사하고 한국어 오류로 멈춘다. D-day, 긴급 여부(`urgent_threshold_days` 이하), 마감 문구(`1.11 (월) 16:59 보드 신청 마감`)는 `deadline.at`에서 계산한다. `{base_date}`·`{count}`는 게시일·항목 수로 치환. 총상금은 `total_prize`가 더한다. 오디오·CTA 기본값 `AUDIO`·`CTA`도 여기 있고 `data.json`에는 바꿀 것만 적는다.
+- **`episode.py`** — `load_episode(path) -> Episode`. 필드·글자 폭·순위 중복·지난 마감·포스터를 검사하고 한국어 오류로 멈춘다. D-day, 긴급 여부(`urgent_threshold_days` 이하), 마감 문구(`1.11 (월) 16:59 보드 신청 마감`)는 `deadline.at`에서 계산한다. 포스터는 `posters/<순위>*.jpg`를 자동으로 찾는다. `{base_date}`·`{count}`는 게시일·항목 수로 치환. 총상금은 `total_prize`가 더한다. 오디오·CTA 기본값 `AUDIO`·`CTA`도 여기 있고 `data.json`에는 바꿀 것만 적는다.
 - **`core.py`** — 팔레트, `font`, 이징, `text_sprite`/`paste`, 초안 배경 `Backgrounds`(바꾸지 않는다). `AUDIT`에 목록을 넣으면 `paste`가 글자별 대비·위치를 기록한다.
 - **`motion.py`** — `spring`, `TextReveal`(단어 스태거), `NumberRoll`(자릿수 카운터), 전환 4종 `TRANSITIONS`(`slide_up`·`wipe_left`·`blur`·`iris`). EP.01은 `slide_up`·`wipe_left`만 쓴다.
-- **`visuals.py`** — `Poster`. 폭을 꽉 채운 창 안에서 사진만 움직이고(줌 또는 세로 이동), 장면 끝에는 슬라이드와 같은 온전한 구도로 멈춘다.
+- **`visuals.py`** — `Poster`. 폭을 꽉 채운 창 안에서 사진만 움직이고(가로는 줌, 세로는 윗부분→전체로 빠지며 양옆은 가장자리 색), 장면 끝에는 슬라이드와 같은 온전한 구도로 멈춘다.
 - **`layout.py`** — `REEL`, `slide_layout(h)`. 포맷 차이는 전부 여기 있다.
-- **`scenes.py`** — `EditorialScene`(표지·카드 공용) → `CoverScene`, `ItemScene` / `CTAScene`. 포스터가 있으면 사진 지면, 없으면 활자 지면. 강조색(긴급 오렌지 / 나머지 라임)과 제목 크기는 데이터에서 자동으로 정해진다. `render(t)`는 로컬 시각 t만의 순수 함수.
+- **`scenes.py`** — `EditorialScene`(표지·카드 공용) → `CoverScene`, `ItemScene` / `CTAScene`. 포스터가 있으면 사진 아래 제목, 없으면 카드는 포스터 자리에 강조색 판 + 큰 제목(표지는 제목만). 강조색(긴급 오렌지 / 나머지 라임)과 제목 크기는 데이터에서 자동으로 정해진다. `render(t)`는 로컬 시각 t만의 순수 함수.
 - **`make_video.py`** — `Chrome`(워터마크 + 쪽번호), `Timeline`(전환), 멀티프로세스 렌더(fork라 Linux/macOS 전용).
 - **`slides.py`** — 같은 장면을 정착 상태로 렌더하고 대비 4.5:1·안전영역·글자 겹침을 검사한다(실패하면 exit 1).
 - **`timing.py`** — `analyze_bed`(BPM·비트·다운비트·드롭), `plan_timeline`(컷은 다운비트, 이벤트는 반 박 격자 `EVENT_BEATS`).

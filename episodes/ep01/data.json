@@ -13,40 +13,35 @@
       "title": ["학습과학", "해커톤 2027"],
       "sub": "서울대에서 2박 3일, 학습 앱 만들기",
       "prize": {"kind": "krw", "value": 600},
-      "deadline": {"label": "접수 마감", "at": "2027-01-04T23:59:00+09:00", "time_known": false},
-      "poster": "posters/05_learning-science.jpg"
+      "deadline": {"label": "접수 마감", "at": "2027-01-04T23:59:00+09:00", "time_known": false}
     },
     {
       "rank": "04",
       "title": ["Emotion", "in Motion"],
       "sub": "Arduino로 감정이 보이는 로봇 만들기",
       "prize": {"kind": "usd", "value": 14500},
-      "deadline": {"label": "보드 신청 마감", "at": "2027-01-11T16:59:00+09:00"},
-      "poster": "posters/04_emotion-in-motion.jpg"
+      "deadline": {"label": "보드 신청 마감", "at": "2027-01-11T16:59:00+09:00"}
     },
     {
       "rank": "03",
       "title": ["KlingAI ×", "OpenArt"],
       "sub": "45초~3분짜리 AI 애니메이션 만들기",
       "prize": {"kind": "usd", "value": 28000},
-      "deadline": {"label": "접수 마감", "at": "2027-01-15T16:59:00+09:00"},
-      "poster": "posters/03_kling-openart.jpg"
+      "deadline": {"label": "접수 마감", "at": "2027-01-15T16:59:00+09:00"}
     },
     {
       "rank": "02",
       "title": ["TapNow ×", "Kling AI Film"],
       "sub": "AI 애니메이션 시리즈의 첫 화 만들기",
       "prize": {"kind": "usd", "value": 60000},
-      "deadline": {"label": "첫 화 제출 마감", "at": "2027-01-16T00:59:00+09:00"},
-      "poster": "posters/02_tapnow-kling.jpg"
+      "deadline": {"label": "첫 화 제출 마감", "at": "2027-01-16T00:59:00+09:00"}
     },
     {
       "rank": "01",
       "title": ["Google", "Quantum AI"],
       "sub": "양자 회로를 더 작게 줄이기",
       "prize": {"kind": "usd", "value": 150000},
-      "deadline": {"label": "참가 동의 마감", "at": "2027-01-14T08:59:00+09:00"},
-      "poster": "posters/01_google-quantum.jpg"
+      "deadline": {"label": "참가 동의 마감", "at": "2027-01-14T08:59:00+09:00"}
     }
   ]
 }
