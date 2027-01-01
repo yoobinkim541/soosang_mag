@@ -34,7 +34,7 @@ class Chrome:
         self.lay, self.n = lay, n
 
     def draw(self, c, scene, idx):
-        mark = LIME if scene.page == BG else scene.ink
+        mark = LIME if scene.theme == "dark" else scene.ink
         paste(c, watermark(scene.ink, mark, 34, 28), M, self.lay.head)
         paste(c, text_sprite(f"{idx + 1}/{self.n}", "SemiBold", 30, scene.ink), self.lay.right, self.lay.head, anchor="r")
         return c
@@ -42,7 +42,7 @@ class Chrome:
 
 class Timeline:
     def __init__(self, ep, plan):
-        self.scenes = build_scenes(ep, plan["scenes"], REEL)
+        self.scenes = build_scenes(ep, plan["scenes"], Backgrounds(), REEL)
         self.starts = [p["start_s"] for p in plan["scenes"]]
         self.chrome = Chrome(REEL, len(self.scenes))
         self.trans = [TRANSITIONS[name][0] for name, _ in ep.transitions]

@@ -2,9 +2,9 @@
 """장면 템플릿. 각 장면의 render(t)는 장면 로컬 시간 t만의 순수 함수다.
 
 문구·수치는 Episode, 좌표는 layout(릴스/슬라이드), 등장 시각은 timeline.json의 events에서 받는다.
-지면은 단색 한 장이고, 그 위에 공식 포스터(있으면)와 활자만 놓는다. 색·구도는 데이터에서 자동으로 정해진다.
+배경(core.Backgrounds) 위에 공식 포스터(있으면)와 활자만 놓는다. 색·구도는 데이터에서 자동으로 정해진다.
 """
-from PIL import Image
+from PIL import Image, ImageDraw
 from core import *
 from episode import fit_size, fmt_prize
 from layout import M
@@ -24,14 +24,16 @@ def flush(text, weight, size):
 
 
 class Scene:
-    page, ink = OFF, BG                     # 지면색 / 글자색
+    theme, ink, accent = "dark", OFF, LIME   # 배경 / 글자색 / 강조색
 
-    def __init__(self, name, plan, lay):
-        self.name, self.lay = name, lay
+    def __init__(self, name, plan, bg, lay):
+        self.name, self.bg, self.lay = name, bg, lay
         self.dur, self.ev = plan["dur_s"], plan["events"]
 
-    def canvas(self):
-        return Image.new("RGB", (self.lay.w, self.lay.h), self.page)
+    def canvas(self, t):
+        if self.theme == "light":
+            return self.bg.light_canvas(t)
+        return self.bg.dark_canvas(t, "orange" if self.accent == ORANGE else "lime")
 
     def rise(self, c, sp, x, y, t, t0):
         paste(c, sp, x, y, alpha=anim(t, t0, 0.2), dy=(1 - anim(t, t0, 0.4, ease_out_quart)) * 24)
@@ -41,7 +43,7 @@ class EditorialScene(Scene):
     """표지와 카드가 함께 쓰는 지면. 포스터가 있으면 사진 + 제목, 없으면 제목이 지면을 채운다."""
     instant = False                         # True면 첫 프레임부터 소개·제목이 보인다(표지 썸네일용)
 
-    def setup(self, path, sub, title, prize):
+    def setup(self, path, sub, title, prize, title_inks=None):
         L = self.lay
         maxw = L.right - M
         self.poster = Poster(Image.open(path).convert("RGB"), L) if path else None
@@ -55,17 +57,17 @@ class EditorialScene(Scene):
         room = self.y_prize - round(ps * 0.74) - 24 - self.y_sub - 28
         while ts > 40 and ts * (0.88 + LEAD * (len(title) - 1) + 0.24) > room:
             ts -= 2
-        self.title = [TextReveal(text_sprite(s, "ExtraBold", ts, self.ink), s, "ExtraBold", ts, self.ink,
-                                 by="word", stagger=0.05) for s in title]
+        self.title = [TextReveal(text_sprite(s, "ExtraBold", ts, col), s, "ExtraBold", ts, col, by="word", stagger=0.05)
+                      for s, col in zip(title, title_inks or [self.ink] * len(title))]
         self.lead = round(ts * LEAD)
         self.title_x = [flush(s, "ExtraBold", ts) for s in title]
         self.prize_x = flush(prize, "ExtraBold", ps)
-        self.prize = NumberRoll(prize, "ExtraBold", ps, self.ink)
+        self.prize = NumberRoll(prize, "ExtraBold", ps, self.ink if title_inks else self.accent)
         self.y_title = self.y_sub + 28 + round(ts * 0.88)
 
     def draw_body(self, t):
         L, ev = self.lay, self.ev
-        c = self.canvas()
+        c = self.canvas(t)
         if self.poster:
             self.poster.draw(c, L.top, 1 if L.still else clamp(t / self.dur),
                              1 if L.still or self.instant else anim(t + 1 / FPS, 0, 0.5, ease_out_quart))
@@ -80,12 +82,12 @@ class EditorialScene(Scene):
 
 class CoverScene(EditorialScene):
     instant = True
-    page = LIME
 
-    def __init__(self, ep, plan, lay):
-        super().__init__("cover", plan, lay)
+    def __init__(self, ep, plan, bg, lay):
+        super().__init__("cover", plan, bg, lay)
         cv = ep.cover
-        self.setup(cv["poster_path"], ep.kicker, [*cv["headline"], cv["punch"]], fmt_prize("usd", cv["total_usd"]))
+        self.setup(cv["poster_path"], ep.kicker, [*cv["headline"], cv["punch"]], fmt_prize("usd", cv["total_usd"]),
+                   [OFF] * len(cv["headline"]) + [LIME])
         self.foot = fitted(cv["foot"], "SemiBold", lay.foot, self.ink, lay.right - M)
 
     def render(self, t):
@@ -95,13 +97,13 @@ class CoverScene(EditorialScene):
 
 
 class ItemScene(EditorialScene):
-    """지면색이 곧 정보다: 오렌지 = 마감 임박, 라임 = 1위, 나머지는 종이색."""
+    """강조색이 곧 정보다: 오렌지 = 마감 임박, 라임 = 나머지."""
 
-    def __init__(self, item, plan, lay):
-        super().__init__("item" + item.rank, plan, lay)
-        self.page = ORANGE if item.urgent else LIME if int(item.rank) == 1 else OFF
+    def __init__(self, item, plan, bg, lay):
+        super().__init__("item" + item.rank, plan, bg, lay)
+        self.accent = ORANGE if item.urgent else LIME
         self.setup(item.poster, item.sub_line, item.title, fmt_prize(item.prize_kind, item.prize_value))
-        self.dday = text_sprite(item.dday, "ExtraBold", lay.foot, self.ink)
+        self.dday = text_sprite(item.dday, "ExtraBold", lay.foot, self.accent)
         self.x_deadline = M + self.dday.width + 22
         self.deadline = fitted(item.deadline, "SemiBold", lay.foot, self.ink, lay.right - self.x_deadline)
 
@@ -114,22 +116,28 @@ class ItemScene(EditorialScene):
 
 
 class CTAScene(Scene):
-    page, ink = BG, OFF
+    theme, ink = "light", BG
 
-    def __init__(self, ep, plan, lay):
-        super().__init__("cta", plan, lay)
+    def __init__(self, ep, plan, bg, lay):
+        super().__init__("cta", plan, bg, lay)
         l1, word, l2, dm1, dm2 = ep.cta["lines"]
         maxw = lay.right - M
         size = min(fit_size(s, "ExtraBold", 216, maxw, 56) for s in (l1, word, l2))
         self.lead = round(size * LEAD)
-        self.big = [(text_sprite(s, "ExtraBold", size, col), flush(s, "ExtraBold", size), ev) for s, col, ev in
-                    ((l1, OFF, "l1_in"), (word, LIME, "keyword_in"), (l2, OFF, "l2_in"))]
-        self.dm = [fitted(s, "SemiBold", 56, OFF, maxw) for s in (dm1, dm2)]
-        self.foot = fitted(ep.cta["foot"], "Medium", 34, MUTED, maxw)
+        self.big = [(text_sprite(s, "ExtraBold", size, BG), flush(s, "ExtraBold", size), ev) for s, ev in
+                    ((l1, "l1_in"), (word, "keyword_in"), (l2, "l2_in"))]
+        x0, y0, x1, y1 = font("ExtraBold", size).getbbox(word, anchor="ls")
+        self.mark = (0, y0 - 14, M + x1 - x0 + 28, y1 + 14)      # 댓글 키워드에 긋는 라임 형광펜(왼쪽 끝까지)
+        self.dm = [fitted(s, "SemiBold", 56, BG, maxw) for s in (dm1, dm2)]
+        self.foot = fitted(ep.cta["foot"], "Medium", 34, (84, 85, 88), maxw)
 
     def render(self, t):
         ev, y = self.ev, self.lay.cta_y
-        c = self.canvas()
+        c = self.canvas(t)
+        e = anim(t, ev["keyword_in"], 0.35, ease_out_quart)
+        if e > 0:
+            x0, y0, x1, y1 = self.mark
+            ImageDraw.Draw(c).rectangle((x0, y + self.lead + y0, round(x1 * e), y + self.lead + y1), fill=LIME)
         for i, (sp, x, key) in enumerate(self.big):
             self.rise(c, sp, x, y + i * self.lead, t, ev[key])
         for i, sp in enumerate(self.dm):
@@ -138,8 +146,8 @@ class CTAScene(Scene):
         return c
 
 
-def build_scenes(ep, plan, lay):
+def build_scenes(ep, plan, bg, lay):
     """plan: timeline.json의 scenes(표지, 항목…, CTA 순서)"""
-    return ([CoverScene(ep, plan[0], lay)]
-            + [ItemScene(it, p, lay) for it, p in zip(ep.items, plan[1:-1])]
-            + [CTAScene(ep, plan[-1], lay)])
+    return ([CoverScene(ep, plan[0], bg, lay)]
+            + [ItemScene(it, p, bg, lay) for it, p in zip(ep.items, plan[1:-1])]
+            + [CTAScene(ep, plan[-1], bg, lay)])
