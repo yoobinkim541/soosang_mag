@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Core helpers for the Contest Magazine Ep.01 reel (1080x1920, 30fps)."""
+"""Core render helpers (reel 1080x1920 30fps + feed slides 1080x1350/1440)."""
 import os, math
 from pathlib import Path
 import numpy as np
@@ -179,7 +179,7 @@ def _grain(shape, amp, seed):
     n = rng.normal(0, amp, shape).astype(np.float32)
     return n
 
-def make_background_dark(seed=7):
+def make_background_dark(seed=7, H=H):
     yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None, None]
     xx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :, None]
     top = np.array([21, 23, 29], np.float32)
@@ -207,7 +207,7 @@ def make_background_dark(seed=7):
     arr = np.clip(arr, 0, 255).astype(np.uint8)
     return Image.fromarray(arr, "RGB")
 
-def make_background_light(seed=11):
+def make_background_light(seed=11, H=H):
     base = np.array(OFF, np.float32)
     xx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
@@ -227,9 +227,10 @@ def make_background_light(seed=11):
     return Image.fromarray(arr, "RGB")
 
 class Backgrounds:
-    def __init__(self):
-        self.dark = make_background_dark()
-        self.light = make_background_light()
+    def __init__(self, h=H):
+        self.h = h
+        self.dark = make_background_dark(H=h)
+        self.light = make_background_light(H=h)
         self.glow_lime = _make_glow(LIME, 1400, 0.20, 0.34)
         self.glow_cobalt = _make_glow(COBALT, 1500, 0.16, 0.36)
         self.glow_orange = _make_glow(ORANGE, 1200, 0.13, 0.34)
@@ -245,6 +246,12 @@ class Backgrounds:
 
     def dark_canvas(self, t, theme_glow="lime"):
         c = self.dark.copy()
+        if self.h != H:          # 피드 슬라이드: 글로우 고정 위치
+            self._blob(c, self.glow_cobalt, 120, self.h - 130, 0.9)
+            self._blob(c, self.glow_orange if theme_glow == "orange" else self.glow_lime, 830, 250, 1.0)
+            if theme_glow == "orange":
+                self._blob(c, self.glow_lime, 220, self.h - 270, 0.5)
+            return c
         cx = 830 + 110 * math.sin(t * 0.55 + 0.4)
         cy = 380 + 70 * math.cos(t * 0.42)
         self._blob(c, self.glow_cobalt, 120 + 60 * math.sin(t * 0.33), 1700 + 50 * math.cos(t * 0.5), 0.9)
@@ -257,6 +264,9 @@ class Backgrounds:
 
     def light_canvas(self, t):
         c = self.light.copy()
+        if self.h != H:
+            self._blob(c, self.glow_lime_light, 860, 220, 1.0)
+            return c
         cx = 860 + 80 * math.sin(t * 0.55 + 0.4)
         cy = 300 + 50 * math.cos(t * 0.42)
         self._blob(c, self.glow_lime_light, cx, cy, 1.0)
