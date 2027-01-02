@@ -90,6 +90,7 @@ python3 automation/fetch_posters.py --date 2027-01-02 --only 3 --force --dry-run
 - `data.json` — 엔진 입력(내용만). 표지 문구·kicker는 모드에 따라 `select_daily.py`가 넣는다.
 - `dm_template.txt` — 댓글 `'공모전'` 자동 DM 문구(공식 URL·마감 KST·핵심 요약).
 - `caption.txt` — 캡션. 엔진이 없을 때만 초안을 쓰고, 손으로 다듬은 파일은 덮어쓰지 않는다.
+  - 인스타그램 한도: **2,200자 이내**, 그리고 S20 인스타그램 앱 캡션 칸은 **6번째 `#해시태그`부터 `#`를 떼어 버린다**(2027-01-02 EP.02 실측 — set_text·IME·붙여넣기 모두 동일). 캡션 끝 해시태그는 **5개 이하**로 쓰고, 인용문·본문의 `#`도 5개를 넘기지 않는다.
 - `selection_report.json` — 선정 점수·근거, 테마 점수, 제외 목록(사유·상세).
 - `posters/NN.jpg`, `posters/SOURCES.md`, `posters/sources.json` — 대표 이미지와 출처(페이지 URL·이미지 URL·해상도·수집 시각).
 
